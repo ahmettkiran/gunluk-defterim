@@ -3,32 +3,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Günlük Defterim</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#18181b">
+<script>try{var t=localStorage.getItem("gd::theme");if(!t)t=matchMedia("(prefers-color-scheme:dark)").matches?"siyah":"beyaz";document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
 <style>
-:root{--bg:#f1f6f4;--bg2:#dcece8;--fg:#142321;--mu:#5d6f6c;--cd:#fff;--fd:#f5f9f8;--bd:#dae4e1;--ac:#0f766e;--ac2:#14b8a6;--on:#fff;--seg:#e6eeec;--h1:#0f766e;--h2:#17a597;--sh:0 1px 2px rgba(16,52,47,.06),0 8px 24px rgba(16,52,47,.05);--c0:#2563eb;--c1:#16a34a;--c2:#7c3aed;--c3:#db2777;--c4:#d97706;--c5:#64748b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1413;--bg2:#0f2623;--fg:#e6efed;--mu:#94a7a3;--cd:#142120;--fd:#1a2927;--bd:#27403d;--ac:#2dd4bf;--ac2:#0f766e;--on:#06201d;--seg:#1c2c2a;--h1:#0b4a45;--h2:#0f766e;--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.28);--c0:#60a5fa;--c1:#4ade80;--c2:#a78bfa;--c3:#f472b6;--c4:#fbbf24;--c5:#94a3b8;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0b1413;--bg2:#0f2623;--fg:#e6efed;--mu:#94a7a3;--cd:#142120;--fd:#1a2927;--bd:#27403d;--ac:#2dd4bf;--ac2:#0f766e;--on:#06201d;--seg:#1c2c2a;--h1:#0b4a45;--h2:#0f766e;--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.28);--c0:#60a5fa;--c1:#4ade80;--c2:#a78bfa;--c3:#f472b6;--c4:#fbbf24;--c5:#94a3b8;color-scheme:dark}
+:root{--bg:#f6f6f7;--bg2:#ececee;--fg:#18181b;--mu:#66666e;--cd:#fff;--fd:#f6f6f8;--bd:#e2e2e6;--ac:#18181b;--ac2:#52525b;--on:#fff;--seg:#ececef;--h1:#18181b;--h2:#3f3f46;--ht:#fff;--sh:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);--c0:#2563eb;--c1:#16a34a;--c2:#7c3aed;--c3:#db2777;--c4:#d97706;--c5:#64748b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* karanlık modlar */
+:root[data-theme="siyah"],:root[data-theme="lacivert"]{--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.28);--c0:#60a5fa;--c1:#4ade80;--c2:#a78bfa;--c3:#f472b6;--c4:#fbbf24;--c5:#94a3b8;color-scheme:dark}
+:root[data-theme="siyah"]{--bg:#000000;--bg2:#0b0b0b;--fg:#ededed;--mu:#9a9a9a;--cd:#111111;--fd:#1a1a1a;--bd:#2b2b2b;--ac:#e5e5e5;--ac2:#a3a3a3;--on:#000000;--seg:#1a1a1a;--h1:#1c1c1c;--h2:#3a3a3a;--ht:#fff}
+:root[data-theme="beyaz"]{--bg:#f6f6f7;--bg2:#ececee;--fg:#18181b;--mu:#66666e;--cd:#ffffff;--fd:#f6f6f8;--bd:#e2e2e6;--ac:#18181b;--ac2:#52525b;--on:#ffffff;--seg:#ececef;--h1:#18181b;--h2:#3f3f46;--ht:#fff}
+:root[data-theme="lacivert"]{--bg:#0a1226;--bg2:#0e1b3d;--fg:#e6ecfa;--mu:#92a0c0;--cd:#111c38;--fd:#172346;--bd:#25355f;--ac:#60a5fa;--ac2:#2563eb;--on:#06122b;--seg:#182446;--h1:#0f2a6b;--h2:#1d4ed8;--ht:#fff}
+:root[data-theme="pembe"]{--bg:#fdf2f8;--bg2:#fbe0ef;--fg:#2a1320;--mu:#7a5a6c;--cd:#ffffff;--fd:#fff7fb;--bd:#f3d3e4;--ac:#db2777;--ac2:#f472b6;--on:#ffffff;--seg:#f8e3ee;--h1:#be185d;--h2:#ec4899;--ht:#fff}
+:root[data-theme="turuncu"]{--bg:#fff7ed;--bg2:#ffe6cc;--fg:#2b1a0c;--mu:#7c614a;--cd:#ffffff;--fd:#fffaf4;--bd:#f4dcc2;--ac:#c2410c;--ac2:#fb923c;--on:#ffffff;--seg:#fbe8d2;--h1:#c2410c;--h2:#f97316;--ht:#fff}
+:root[data-theme="sari"]{--bg:#fefce8;--bg2:#fdf3b0;--fg:#26210a;--mu:#766c3c;--cd:#ffffff;--fd:#fffdf0;--bd:#f1e7a8;--ac:#a16207;--ac2:#eab308;--on:#ffffff;--seg:#f8efbd;--h1:#facc15;--h2:#fde047;--ht:#3b2f00}
+:root[data-theme="mor"]{--bg:#f5f3ff;--bg2:#e4dcff;--fg:#1e1433;--mu:#6b5f8a;--cd:#ffffff;--fd:#faf8ff;--bd:#ddd5f5;--ac:#7c3aed;--ac2:#a78bfa;--on:#ffffff;--seg:#e9e3fb;--h1:#6d28d9;--h2:#8b5cf6;--ht:#fff}
+:root[data-theme="kirmizi"]{--bg:#fef2f2;--bg2:#fcdcdc;--fg:#2a1212;--mu:#7d5a5a;--cd:#ffffff;--fd:#fff7f7;--bd:#f3d0d0;--ac:#dc2626;--ac2:#f87171;--on:#ffffff;--seg:#f9e0e0;--h1:#b91c1c;--h2:#ef4444;--ht:#fff}
 html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg) linear-gradient(180deg,var(--bg2),var(--bg) 340px) no-repeat;color:var(--fg);font:16px/1.45 "Schibsted Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-#app{max-width:1100px;margin:0 auto;padding:14px 14px 104px}
+#app{max-width:none;margin:0;padding:14px 20px 104px}
 [hidden]{display:none!important}
 h2{font-size:18px;margin:18px 0 8px}
 .mu{color:var(--mu);font-size:14px}
 
 /* üst başlık */
-.top{position:relative;display:flex;align-items:center;gap:12px;padding:16px;margin-bottom:14px;border-radius:22px;color:#fff;background:linear-gradient(135deg,var(--h1),var(--h2));box-shadow:0 10px 28px rgba(15,118,110,.28)}
+.top{position:relative;display:flex;align-items:center;gap:12px;padding:16px;margin-bottom:14px;border-radius:22px;color:var(--ht);background:linear-gradient(135deg,var(--h1),var(--h2));box-shadow:0 10px 28px color-mix(in srgb,var(--h1) 35%,transparent)}
 .brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
 .brand img{width:46px;height:46px;border-radius:13px;flex:none;box-shadow:0 3px 10px rgba(0,0,0,.25)}
-.brand h1{font:700 22px/1.15 Fraunces,Georgia,"Times New Roman",serif;margin:0;letter-spacing:-.01em;color:#fff}
+.brand h1{font:700 22px/1.15 Fraunces,Georgia,"Times New Roman",serif;margin:0;letter-spacing:-.01em;color:var(--ht)}
 .brand p{margin:3px 0 0;font-size:13px;opacity:.88;text-transform:capitalize}
 
 /* hesap */
 .acct{flex:none}
-.acb{display:flex;align-items:center;gap:8px;border-radius:999px;padding:4px 14px 4px 4px;min-height:0;font-weight:600;font-size:14px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.38);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.acb{display:flex;align-items:center;gap:8px;border-radius:999px;padding:4px 14px 4px 4px;min-height:0;font-weight:600;font-size:14px;color:var(--ht);background:color-mix(in srgb,var(--ht) 16%,transparent);border:1px solid color-mix(in srgb,var(--ht) 38%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .acb.solo{padding:4px}
-.av{width:34px;height:34px;border-radius:50%;background:#fff;color:#0f766e;display:grid;place-items:center;font-weight:800;font-size:16px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--ht);color:var(--h1);display:grid;place-items:center;font-weight:800;font-size:16px}
 .av.wv{background:var(--c4);color:#fff}
 .acm{position:absolute;right:0;top:calc(100% + 10px);z-index:40;width:min(360px,100%);box-sizing:border-box;background:var(--cd);color:var(--fg);border:1px solid var(--bd);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
 .acm[hidden]{display:none}
@@ -97,8 +106,7 @@ textarea{width:100%;min-height:96px;resize:vertical;padding:12px;margin-bottom:1
 .blk .btm{font-size:12px;font-weight:600;color:var(--mu);font-variant-numeric:tabular-nums}
 .blk b{font-size:15px}
 .blk .bdur{flex:none;font-size:13px;font-weight:700;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--bc) 16%,transparent);color:var(--bc)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .blk .bdur{color:color-mix(in srgb,var(--bc) 55%,#fff)}}
-:root[data-theme="dark"] .blk .bdur{color:color-mix(in srgb,var(--bc) 55%,#fff)}
+:root[data-theme="siyah"] .blk .bdur,:root[data-theme="lacivert"] .blk .bdur{color:color-mix(in srgb,var(--bc) 55%,#fff)}
 .chips+.form{margin-top:12px}
 .x{border:0;background:none;color:var(--mu);font-size:22px;line-height:1;padding:0 8px;min-height:0;height:32px;box-shadow:none}
 .blk .x{flex:none}
@@ -155,6 +163,12 @@ td input{width:84px;min-height:38px}
 .bk{position:absolute;box-sizing:border-box;border-left:4px solid;border-radius:6px;padding:1px 5px;font-size:11px;line-height:1.25;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
 .bk span{color:var(--mu)}
 
+/* renk modu seçici */
+.thm{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.thm button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;font-size:13px;font-weight:600}
+.thm button i{width:34px;height:34px;border-radius:50%;border:2px solid var(--bd);display:block}
+.thm button[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+
 /* vücut sekmesi */
 .fig{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
 .segs{display:grid;gap:6px;margin-bottom:10px}
@@ -168,6 +182,13 @@ let cfg={cats:[{n:"3D",c:0,s:["Grup projesi","Eğitim (YouTube/Udemy)","Kişisel
 const col=n=>{const c=cfg.cats.find(x=>x.n===n);return PAL[c?c.c%PAL.length:5]};
 const TPL={"İtiş":[{n:"Patlayıcı şınav",s:3,r:5},{n:"Dumbbell bench press",s:4,r:8},{n:"Tek kol dumbbell omuz press",s:3,r:8},{n:"Incline dumbbell press",s:3,r:10},{n:"Lateral raise",s:3,r:12},{n:"Triceps pushdown",s:3,r:12}],"Çekiş":[{n:"Medicine ball slam",s:3,r:8},{n:"Barfiks",s:4,r:6},{n:"Tek kol dumbbell row",s:3,r:10},{n:"Barbell row",s:3,r:8},{n:"Face pull",s:3,r:15},{n:"Dumbbell curl",s:3,r:10},{n:"Hammer curl",s:2,r:10}],"Bacak":[{n:"Box jump",s:4,r:5},{n:"Squat",s:4,r:6},{n:"Bulgarian split squat",s:3,r:8},{n:"Romanian deadlift",s:3,r:8},{n:"Leg curl",s:3,r:10},{n:"Tek bacak calf raise",s:3,r:12}]};
 const norm=()=>{cfg.tpl=cfg.tpl||JSON.parse(JSON.stringify(TPL));cfg.meas=cfg.meas||[]};norm();
+const THEMES=[["siyah","Siyah","#000000","#e5e5e5","#1c1c1c"],["beyaz","Beyaz","#ffffff","#18181b","#18181b"],["lacivert","Lacivert","#0a1226","#60a5fa","#0f2a6b"],["pembe","Pembe","#fdf2f8","#db2777","#be185d"],["turuncu","Turuncu","#fff7ed","#f97316","#c2410c"],["sari","Sarı","#fefce8","#eab308","#facc15"],["mor","Mor","#f5f3ff","#7c3aed","#6d28d9"],["kirmizi","Kırmızı","#fef2f2","#dc2626","#b91c1c"]];
+const curTheme=()=>document.documentElement.dataset.theme;
+function applyTheme(t){const x=THEMES.find(a=>a[0]===t)||THEMES[1];document.documentElement.dataset.theme=x[0];const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=x[4]}
+function setTheme(t){try{localStorage.setItem("gd::theme",t)}catch(e){}applyTheme(t);render()}
+function themeV(r){const c=el("div","card"),g=el("div","thm");c.append(el("strong","","Renk modu"));
+ THEMES.forEach(([id,n,bg,ac])=>{const b=el("button"),i=el("i");b.setAttribute("aria-pressed",String(curTheme()===id));i.style.background="linear-gradient(135deg,"+bg+" 50%,"+ac+" 50%)";b.append(i,document.createTextNode(n));b.onclick=()=>setTheme(id);g.append(b)});
+ c.append(g);r.append(c)}
 const DN=["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
 const MN=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 let view="day",cur=new Date(),days={},store=null,warn="",lc="",ls="",assets=null,inst=null;
@@ -266,7 +287,7 @@ function monthV(r){
  const sc=el("div","scroll");sc.append(tb);r.append(sc)}
 function saveCfg(q){if(!q)render();Promise.resolve(store&&store.cfg&&store.cfg(cfg)).catch(()=>{warn="Başlıklar kaydedilemedi.";render()})}
 function cfgV(r){
- r.append(el("p","mu","Kategorileri ve alt başlıkları buradan düzenle. Silinen başlıkların eski kayıtları korunur, yeniden adlandırınca eski kayıtlar da yeni ada geçer."));
+ themeV(r);r.append(el("p","mu","Kategorileri ve alt başlıkları buradan düzenle. Silinen başlıkların eski kayıtları korunur, yeniden adlandırınca eski kayıtlar da yeni ada geçer."));
  cfg.cats.forEach((c,i)=>{
   const cd=el("div","card"),row=el("div","form"),nm=el("input");nm.type="text";nm.value=c.n;nm.setAttribute("aria-label","Kategori adı");
   nm.onchange=()=>{const v=nm.value.trim();if(!v||v===c.n||cfg.cats.some(x=>x.n===v)){nm.value=c.n;return}
@@ -435,6 +456,7 @@ function syncUI(top){const w=el("div","acct"),m=el("div","acm"),inp=(ph,t)=>{con
  btn.onclick=e=>{e.stopPropagation();am=!am;m.hidden=!am;btn.setAttribute("aria-expanded",String(am))};
  w.append(btn,m);top.append(w)}
 async function init(){
+ try{applyTheme(localStorage.getItem("gd::theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"siyah":"beyaz"))}catch(e){applyTheme()}
  try{days=JSON.parse(LS("gd::days")||"{}")}catch(e){days={}}
  try{const c=JSON.parse(LS("gd::cfg"));if(c&&c.cats){cfg=c;norm()}}catch(e){}
  store={save:(k,o)=>{persist();pend[k]=o;queue()},cfg:o=>{o._u=Date.now();persist();pcfg=true;queue()}};
