@@ -194,6 +194,9 @@ input[type=color]{padding:2px;width:52px;height:44px;cursor:pointer}
 .segs{display:grid;gap:6px;margin-bottom:10px}
 .seg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .seg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);box-sizing:border-box;background:var(--fg);color:var(--bg);padding:6px 6px 6px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px;font-weight:600}
+.undo button{background:var(--ac);color:var(--on);border-color:var(--ac);min-height:36px;font-weight:700}
+@media (min-width:760px){.undo{bottom:24px}}
 </style></head>
 <body><div id="app"></div>
 <script>
@@ -334,6 +337,8 @@ function timerV(r,pick){const c=el("div","card tmr");
  else{const bs=el("button","pri","▶ Kronometreyi başlat");c.append(el("div","mu","Yukarıda seçili kategoriyle süre tutar, bitirince blok otomatik eklenir."),bs);
   bs.onclick=()=>{let[cn,sn]=pick();if(!cn||cn==="__new"){warn="Kronometre için yukarıdaki listeden bir kategori seç.";render();return}if(sn==="__new")sn="";warn="";tmrS={c:cn,s:sn,t0:Date.now()};cfg.tmr=tmrS;store.cfg(cfg);render()}}
  r.append(c)}
+let ut=null;
+function undo(msg,fn){clearTimeout(ut);let t=document.getElementById("undo");if(t)t.remove();t=el("div","undo");t.id="undo";t.setAttribute("role","status");const b=el("button","","Geri al");b.onclick=()=>{clearTimeout(ut);t.remove();fn()};t.append(el("span","",msg),b);document.body.append(t);ut=setTimeout(()=>t.remove(),6000)}
 const DN=["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
 const MN=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 let view="day",cur=new Date(),days={},store=null,warn="",lc="",ls="",assets=null,inst=null;
@@ -392,7 +397,7 @@ function dayV(r){
   if(ch)saveCfg(1);lc=cn;ls=sn;
   put(k,{wake:d.wake||"",blocks:[...bl,{id:bid(),c:cn,s:sn,m,n:nt.value.trim(),t:st.value||nextStart(d)}]})};
  f.append(sel,nc,sub,ns,st,hr,nt,ad);r.append(f);timerV(r,()=>[sel.value,sub.value]);
- const c=el("div");sched(d).forEach((b,i)=>{if(eid===k+":"+i){c.append(editV(k,d,i,b));return}c.append(blk(b,()=>put(k,{blocks:bl.filter((_,j)=>j!==i),del:[...(d.del||[]),...(bl[i]&&bl[i].id?[bl[i].id]:[])]}),()=>{eid=k+":"+i;render()}))});r.append(c);outV(r,k,d);
+ const c=el("div");sched(d).forEach((b,i)=>{if(eid===k+":"+i){c.append(editV(k,d,i,b));return}c.append(blk(b,()=>{const b0=bl[i];put(k,{blocks:bl.filter((_,j)=>j!==i),del:[...(d.del||[]),...(b0&&b0.id?[b0.id]:[])]});undo("Blok silindi",()=>{const nb=(get(k).blocks||[]).slice();nb.splice(Math.min(i,nb.length),0,{...b0,id:bid()});put(k,{blocks:nb})})},()=>{eid=k+":"+i;render()}))});r.append(c);outV(r,k,d);
  exV(r,k,d);const t=el("div","card");t.append(el("strong","","Günün özeti"),chips(tot([k])),subs([k]),(()=>{const n=streak();return n?el("div","strk","🔥 "+n+" gün üst üste kayıt"):el("span")})());r.append(t)}
 function weekV(r){
  const s=mon(cur),ks=[0,1,2,3,4,5,6].map(i=>key(addD(s,i))),H=34,sd=ks.map(k=>sched(get(k)));
@@ -417,9 +422,9 @@ function monthV(r){
  const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),ks=[...Array(n)].map((_,i)=>key(new Date(y,m,i+1)));
  const lg=ks.filter(k=>(get(k).blocks||[]).length||get(k).wake).length;
  const t=el("div","card");t.append(el("strong","","Ayın özeti"),el("div","mu","Kayıt girilen gün: "+lg+" / "+n+" · Ortalama uyanış: "+avgWake(ks)),chips(tot(ks)),goals(ks,n/7),subs(ks),wo(ks));r.append(t);
- const tb=el("table"),hd=el("tr");["Hafta",...cfg.cats.map(c=>c.n)].forEach(x=>hd.append(el("th","",x)));tb.append(hd);
+ const cn=[...cfg.cats.map(c=>c.n),...Object.keys(tot(ks)).filter(n=>!cfg.cats.some(c=>c.n===n))],tb=el("table"),hd=el("tr");["Hafta",...cn].forEach(x=>hd.append(el("th","",x)));tb.append(hd);
  const wk={};ks.forEach(k=>{const s=key(mon(fromKey(k)));(wk[s]=wk[s]||[]).push(k)});
- Object.keys(wk).sort().forEach(s=>{const tr=el("tr"),t2=tot(wk[s]),a=fromKey(s);tr.append(el("td","",a.getDate()+" "+MN[a.getMonth()].slice(0,3)+" haftası"));cfg.cats.forEach(c=>tr.append(el("td","",t2[c.n]?fmtH(t2[c.n]):"-")));tb.append(tr)});
+ Object.keys(wk).sort().forEach(s=>{const tr=el("tr"),t2=tot(wk[s]),a=fromKey(s);tr.append(el("td","",a.getDate()+" "+MN[a.getMonth()].slice(0,3)+" haftası"));cn.forEach(n=>tr.append(el("td","",t2[n]?fmtH(t2[n]):"-")));tb.append(tr)});
  const sc=el("div","scroll");sc.append(tb);r.append(sc)}
 function saveCfg(q){if(!q)render();Promise.resolve(store&&store.cfg&&store.cfg(cfg)).catch(()=>{warn="Başlıklar kaydedilemedi.";render()})}
 function cfgV(r){
@@ -427,8 +432,8 @@ function cfgV(r){
  cfg.cats.forEach((c,i)=>{
   const cd=el("div","card"),row=el("div","form"),nm=el("input");nm.type="text";nm.value=c.n;nm.setAttribute("aria-label","Kategori adı");
   nm.onchange=()=>{const v=nm.value.trim();if(!v||v===c.n||cfg.cats.some(x=>x.n===v)){nm.value=c.n;return}
-   Object.keys(days).forEach(k=>{const d=days[k];if((d.blocks||[]).some(b=>b.c===c.n))put(k,{wake:d.wake||"",blocks:d.blocks.map(b=>b.c===c.n?{...b,c:v}:b)})});c.n=v;saveCfg()};
-  const dl=el("button","","Kategoriyi sil");dl.onclick=()=>{cfg.cats.splice(i,1);saveCfg()};
+   Object.keys(days).forEach(k=>{const d=days[k];if((d.blocks||[]).some(b=>b.c===c.n))put(k,{wake:d.wake||"",blocks:d.blocks.map(b=>b.c===c.n?{...b,c:v}:b)},1)});c.n=v;saveCfg()};
+  const dl=el("button","","Kategoriyi sil");dl.onclick=()=>{const o=cfg.cats.splice(i,1)[0];saveCfg();undo(o.n+" kategorisi silindi",()=>{cfg.cats.splice(i,0,o);saveCfg()})};
   row.append(nm,dl);cd.append(row);
   const gr=el("div","form"),gi=el("input");gi.type="number";gi.min="0";gi.step="0.5";gi.placeholder="Hedef";gi.value=c.g||"";gi.setAttribute("aria-label","Haftalık hedef (saat)");gi.onchange=()=>{const v=parseFloat(gi.value);c.g=v>0?v:0;saveCfg(1)};gr.append(el("span","mu","Haftalık hedef:"),gi,el("span","mu","saat"));cd.append(gr);
   const sw=el("div","chips");c.s.forEach((s,j)=>{const x=el("span","chip",s),b=el("button","x","×");b.setAttribute("aria-label",s+" alt başlığını sil");b.onclick=()=>{c.s.splice(j,1);saveCfg()};x.append(b);sw.append(x)});cd.append(sw);
@@ -446,11 +451,11 @@ function exV(r,k,d){
  ex.forEach((e,i)=>{
   const bx=el("div","xb"),hd=el("div","form srow");hd.append(el("b","",e.n));
   const l=last(e.n,k);if(l)hd.append(el("span","mu",l));
-  const rm=el("button","x","×");rm.setAttribute("aria-label",e.n+" hareketini sil");rm.onclick=()=>{ex.splice(i,1);save()};hd.append(rm);bx.append(hd);
+  const rm=el("button","x","×");rm.setAttribute("aria-label",e.n+" hareketini sil");rm.onclick=()=>{const o=ex.splice(i,1)[0];save();undo(e.n+" silindi",()=>{ex.splice(i,0,o);save()})};hd.append(rm);bx.append(hd);
   e.sets.forEach((s,j)=>{const row=el("div","form srow"),r1=el("input"),w1=el("input"),dx=el("button","x","×");
    r1.type=w1.type="number";r1.min=w1.min="0";w1.step="0.5";r1.value=s.r;w1.value=s.w;r1.setAttribute("aria-label","Tekrar");w1.setAttribute("aria-label","Ağırlık (kg)");
    r1.onchange=()=>{s.r=+r1.value||0;save(1)};w1.onchange=()=>{const o=s.w;s.w=+w1.value||0;e.sets.forEach((t,x)=>{if(x>j&&t.w===o)t.w=s.w});save()};
-   dx.setAttribute("aria-label","Seti sil");dx.onclick=()=>{e.sets.splice(j,1);save()};
+   dx.setAttribute("aria-label","Seti sil");dx.onclick=()=>{const o=e.sets.splice(j,1)[0];save();undo("Set silindi",()=>{e.sets.splice(j,0,o);save()})};
    row.append(el("span","mu",(j+1)+". set"),r1,el("span","mu","tekrar"),w1,el("span","mu","kg"),dx);bx.append(row)});
   const as=el("button","","+ Set");as.onclick=()=>{const p=e.sets[e.sets.length-1]||{r:10,w:0};e.sets.push({r:p.r,w:p.w});save()};bx.append(as);c.append(bx)});
  const f=el("div","form"),ni=el("input"),dl=el("datalist"),ab=el("button","pri","Hareket ekle");
@@ -486,7 +491,7 @@ function bodyV(r){
   const c2=el("div","card"),tb2=el("table"),h2=el("tr");["Tarih","Kilo","Yağ %","Yağ kg","Kas kg","Yağ kg değişim",""].forEach(x=>h2.append(el("th","",x)));tb2.append(h2);
   let pf=null;M.forEach((m,i)=>{const fk2=m.w!=null&&m.f!=null?m.w*m.f/100:null,tr=el("tr"),b=fromKey(m.d);
    [b.getDate()+" "+MN[b.getMonth()].slice(0,3)+" "+b.getFullYear(),fx(m.w),fx(m.f),fx(fk2),fx(m.m),fk2!=null&&pf!=null?(fk2-pf>0?"+":"")+fx(fk2-pf):"-"].forEach(x=>tr.append(el("td","",x)));
-   const dx=el("td"),bt=el("button","x","×");bt.setAttribute("aria-label","Ölçümü sil");bt.onclick=()=>{cfg.meas.splice(i,1);saveCfg()};dx.append(bt);tr.append(dx);tb2.append(tr);if(fk2!=null)pf=fk2});
+   const dx=el("td"),bt=el("button","x","×");bt.setAttribute("aria-label","Ölçümü sil");bt.onclick=()=>{const o=cfg.meas.splice(i,1)[0];saveCfg();undo("Ölçüm silindi",()=>{cfg.meas.splice(i,0,o);saveCfg()})};dx.append(bt);tr.append(dx);tb2.append(tr);if(fk2!=null)pf=fk2});
   const sc2=el("div","scroll");sc2.append(tb2);c2.append(el("strong","","Ölçüm geçmişi"),sc2);r.append(c2)
  }else r.append(el("p","mu","Henüz ölçüm yok. Aşağıya Tanita değerlerini gir, bölge değerleri varsa onları da ekle."));
  chartsV(r);const f=el("div","card");f.append(el("strong","","Yeni ölçüm (Tanita BC-418)"));
@@ -502,7 +507,7 @@ function bodyV(r){
 function render(){
  if(view!=="day"||!eid.startsWith(key(cur)+":"))eid="";
  const r=$("#app");r.textContent="";
- const top=el("div","top"),br=el("div","brand"),lg=el("img"),tx=el("div");lg.src="icon-192.png";lg.alt="";tx.append(el("h1","","Günlük Defterim"),el("p","",new Date().toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long"})));br.append(lg,tx);top.append(br);syncUI(top);r.append(top);if(inst){const ib=el("button","","Masaüstü uygulaması olarak yükle");ib.onclick=()=>Promise.resolve(inst()).then(()=>{inst=null;render()},()=>{});r.append(ib)}
+ const top=el("div","top"),br=el("div","brand"),lg=el("img"),tx=el("div");lg.src="icon-192.png";lg.alt="";tx.append(el("h1","","Günlük Defterim"),el("p","",new Date().toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long"})));br.append(lg,tx);top.append(br);syncUI(top);r.append(top);if(inst){const ib=el("button","","Uygulama olarak yükle");ib.onclick=()=>Promise.resolve(inst()).then(()=>{inst=null;render()},()=>{});r.append(ib)}
  const tabs=el("nav","tabs");
  [["day","Günlük"],["week","Haftalık"],["month","Aylık"],["body","Vücut"],["cfg","Ayarlar"]].forEach(([v,t])=>{const b=el("button",v===view?"on":"");b.innerHTML=IC[v]+"<span>"+t+"</span>";b.setAttribute("aria-label",t);b.onclick=()=>{view=v;warn="";render()};tabs.append(b)});
  r.append(tabs);
