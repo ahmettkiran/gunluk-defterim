@@ -209,6 +209,10 @@ input[type=color]{padding:2px;width:52px;height:44px;cursor:pointer}
 .gw{align-items:center}
 .form.gw input{width:90px}
 .hit{display:block;width:100%;text-align:left;margin-top:6px;font-weight:500}
+.scale{display:flex;gap:6px;align-items:center;margin-top:10px}
+.scale>span{min-width:92px;font-weight:700}
+.scale button{flex:1;min-width:0;padding-left:0;padding-right:0}
+.scale button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
 </style></head>
 <body><div id="app"></div>
 <script>
@@ -300,7 +304,7 @@ function backupV(r){const c=el("div","card"),row=el("div","form"),ex=el("button"
  row.append(ex,fl);c.append(row);
  const r2=el("div","form"),ks=()=>Object.keys(days).sort();
  const b1=el("button","","Günlük CSV"),b2=el("button","","Antrenman CSV"),b3=el("button","","Ölçüm CSV");
- b1.onclick=()=>{const R=[["Tarih","Uyanış","Kategori","Alt başlık","Başlangıç","Süre (dk)","Not","Günün notu"]];ks().forEach(k=>{const d=days[k],bl=d.blocks||[];if(!bl.length&&!d.wake&&!d.note)return;if(!bl.length)R.push([k,d.wake||"","","","","","",tx(d.note)]);bl.forEach((b,i)=>R.push([k,d.wake||"",tx(b.c),tx(b.s),b.t||"",b.m,tx(b.n),i?"":tx(d.note)]))});dlf("gunluk-bloklar-"+key(new Date())+".csv",csv(R))};
+ b1.onclick=()=>{const R=[["Tarih","Uyanış","Kategori","Alt başlık","Başlangıç","Süre (dk)","Not","Günün notu","Yatış","Ruh hali (1-5)","Enerji (1-5)"]];ks().forEach(k=>{const d=days[k],bl=d.blocks||[];if(!bl.length&&!d.wake&&!d.note&&!d.bed&&!d.mood&&!d.energy)return;if(!bl.length)R.push([k,d.wake||"","","","","","",tx(d.note),d.bed||"",d.mood||"",d.energy||""]);bl.forEach((b,i)=>R.push([k,d.wake||"",tx(b.c),tx(b.s),b.t||"",b.m,tx(b.n),i?"":tx(d.note),i?"":d.bed||"",i?"":d.mood||"",i?"":d.energy||""]))});dlf("gunluk-bloklar-"+key(new Date())+".csv",csv(R))};
  b2.onclick=()=>{const R=[["Tarih","Hareket","Set","Tekrar","kg","RPE","Onaylı","Tahmini 1RM"]];ks().forEach(k=>(days[k].ex||[]).forEach(e=>e.sets.forEach((t,j)=>R.push([k,tx(e.n),j+1,t.r,nc(t.w),nc(t.p),t.ok?"evet":"",nc(Math.round(e1(t.r,t.w)*10)/10||"")]))));dlf("gunluk-antrenman-"+key(new Date())+".csv",csv(R))};
  b3.onclick=()=>{const R=[["Tarih","Kilo (kg)","Yağ %","Kas (kg)"]];cfg.meas.forEach(m=>R.push([m.d,nc(m.w),nc(m.f),nc(m.m)]));dlf("gunluk-olcumler-"+key(new Date())+".csv",csv(R))};
  r2.append(b1,b2,b3);c.append(el("p","mu","Excel için CSV dosyaları (noktalı virgülle ayrılmış, Türkçe karakter uyumlu)."),r2);r.append(c)}
@@ -428,6 +432,10 @@ function dayV(r){
  const k=key(cur),d=get(k),bl=d.blocks||[];
  const w=el("div","card wakec");w.append(el("label","","☀️ Uyanış saati"));
  const wi=el("input");wi.type="time";wi.value=d.wake||"";wi.onchange=()=>put(k,{wake:wi.value,blocks:bl});w.append(wi);r.append(w);
+ {const c=el("div","card"),bd=el("div","wakec"),bi=el("input");bd.append(el("label","","🌙 Yatış saati"));bi.type="time";bi.value=d.bed||"";bi.setAttribute("aria-label","Yatış saati");bi.onchange=()=>put(k,{wake:d.wake||"",blocks:bl,bed:bi.value});bd.append(bi);c.append(bd);
+  const pb=get(key(addD(cur,-1))).bed;if(pb&&d.wake){const m=(pm(d.wake)-pm(pb)+1440)%1440;if(m>=120&&m<=840)c.append(el("div","mu","Uyku: "+Math.floor(m/60)+" sa "+(m%60)+" dk (dün "+pb+" → "+d.wake+")"))}
+  const sc=(lab,f,vals)=>{const row=el("div","scale");row.append(el("span","",lab));vals.forEach((t,i)=>{const b=el("button",d[f]===i+1?"on":"",t);b.setAttribute("aria-label",lab+" "+(i+1)+" / 5");b.setAttribute("aria-pressed",String(d[f]===i+1));b.onclick=()=>put(k,{wake:d.wake||"",blocks:bl,[f]:d[f]===i+1?0:i+1});row.append(b)});c.append(row)};
+  sc("Ruh hali","mood",["😞","😕","😐","🙂","😄"]);sc("Enerji","energy",["1","2","3","4","5"]);r.append(c)}
  if(!bl.length){const pk=key(addD(cur,-1)),pd=get(pk),pb=pd.blocks||[];if(pb.length){const cb=el("button","","📋 Dünkü blokları kopyala ("+pb.length+")");cb.onclick=()=>put(k,{wake:d.wake||pd.wake||"",blocks:pb.map(b=>({...b,id:bid()}))});r.append(cb)}}
  const f=el("div","card form addb"),sel=el("select"),sub=el("select");cfg.cats.forEach(c=>sel.append(new Option(c.n,c.n)));sel.append(new Option("+ Yeni kategori…","__new"));if(cfg.cats.some(x=>x.n===lc))sel.value=lc;const nc=el("input"),ns=el("input");nc.type=ns.type="text";nc.placeholder="Yeni kategori adı";ns.placeholder="Yeni alt başlık adı";nc.hidden=ns.hidden=true;
  const fill=()=>{sub.textContent="";const c=cfg.cats.find(x=>x.n===sel.value);sub.append(new Option("Alt başlık yok",""));(c?c.s:[]).forEach(s=>sub.append(new Option(s,s)));sub.append(new Option("+ Yeni alt başlık…","__new"));nc.hidden=sel.value!=="__new";ns.hidden=true};sel.onchange=()=>{lc=sel.value;ls="";fill();if(!nc.hidden)nc.focus()};sub.onchange=()=>{ls=sub.value==="__new"?"":sub.value;ns.hidden=sub.value!=="__new";if(!ns.hidden)ns.focus()};fill();if([...sub.options].some(o=>o.value===ls))sub.value=ls;
@@ -474,10 +482,17 @@ function stackV(ws,cn){const c=el("div","card"),W=640,H=220,P={l:36,r:10,t:12,b:
  const d=el("div");d.innerHTML='<svg class="chart" viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Haftalık dağılım">'+g+'</svg>';
  const lg=el("div","chips");cn.filter(n=>T.some(t=>t[n])).forEach(n=>{const x=el("span","chip"),i=el("i");i.style.background=col(n);x.append(i,document.createTextNode(n));lg.append(x)});
  c.append(el("strong","","Haftalık dağılım (saat)"),d,lg);return c}
+function wellV(ks){const ds=ks.map(get),av=a=>a.reduce((p,q)=>p+q,0)/a.length,f1=x=>(Math.round(x*10)/10).toString().replace(".",","),p=[];
+ const bd=ds.filter(d=>d.bed).map(d=>{const m=pm(d.bed);return m<720?m+1440:m});
+ const sl=ks.map(k=>{const w=get(k).wake,b=get(key(addD(fromKey(k),-1))).bed;if(!w||!b)return null;const m=(pm(w)-pm(b)+1440)%1440;return m>=120&&m<=840?m:null}).filter(x=>x!=null);
+ const mo=ds.map(d=>d.mood).filter(x=>x>0),en=ds.map(d=>d.energy).filter(x=>x>0);
+ if(bd.length)p.push("Ort. yatış "+hm(Math.round(av(bd))%1440));if(sl.length){const a=Math.round(av(sl));p.push("Ort. uyku "+Math.floor(a/60)+" sa "+(a%60)+" dk")}
+ if(mo.length)p.push("Ruh hali "+f1(av(mo))+"/5");if(en.length)p.push("Enerji "+f1(av(en))+"/5");
+ return p.length?el("div","mu",p.join(" · ")):el("span")}
 function monthV(r){searchV(r);
  const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),ks=[...Array(n)].map((_,i)=>key(new Date(y,m,i+1)));
  const lg=ks.filter(k=>(get(k).blocks||[]).length||get(k).wake).length;
- const t=el("div","card");t.append(el("strong","","Ayın özeti"),el("div","mu","Kayıt girilen gün: "+lg+" / "+n+" · Ortalama uyanış: "+avgWake(ks)),chips(tot(ks)),goals(ks,n/7),subs(ks),wo(ks));r.append(t);
+ const t=el("div","card");t.append(el("strong","","Ayın özeti"),el("div","mu","Kayıt girilen gün: "+lg+" / "+n+" · Ortalama uyanış: "+avgWake(ks)),wellV(ks),chips(tot(ks)),goals(ks,n/7),subs(ks),wo(ks));r.append(t);
  heatV(r,y,m,n);const cn=[...cfg.cats.map(c=>c.n),...Object.keys(tot(ks)).filter(n=>!cfg.cats.some(c=>c.n===n))],tb=el("table"),hd=el("tr");["Hafta",...cn].forEach(x=>hd.append(el("th","",x)));tb.append(hd);
  const wk={};ks.forEach(k=>{const s=key(mon(fromKey(k)));(wk[s]=wk[s]||[]).push(k)});
  Object.keys(wk).sort().forEach(s=>{const tr=el("tr"),t2=tot(wk[s]),a=fromKey(s);tr.append(el("td","",a.getDate()+" "+MN[a.getMonth()].slice(0,3)+" haftası"));cn.forEach(n=>tr.append(el("td","",t2[n]?fmtH(t2[n]):"-")));tb.append(tr)});
@@ -581,14 +596,22 @@ function render(){
 const FBC={apiKey:"AIzaSyDrysYazAluTiybiE5nSuEw9y8M4l1NplY",authDomain:"almanca-plan.firebaseapp.com",projectId:"almanca-plan",storageBucket:"almanca-plan.firebasestorage.app",messagingSenderId:"996028901799",appId:"1:996028901799:web:0538c9bd4af0091031ee82"};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 const SS=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){return null}};
-const savePw=(p,r)=>{LS("gd::pass",r?p:null);SS("gd::pass",r?null:p);LS("gd::rem",r?"1":"0")};
+const idb=()=>new Promise((ok,no)=>{const q=indexedDB.open("gd-keys",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+async function kv(op,v){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction("k","readwrite"),st=t.objectStore("k"),q=op==="get"?st.get("key"):op==="set"?st.put(v,"key"):st.delete("key");t.oncomplete=()=>{d.close();ok(op==="get"?q.result:undefined)};t.onerror=t.onabort=()=>{d.close();no(t.error)}})}
+async function savePw(p,r){LS("gd::pass",null);SS("gd::pass",null);LS("gd::rem",r?"1":"0");
+ if(r){try{await kv("set",{k:await dk(p,code),code})}catch(e){}}else{try{await kv("del")}catch(e){}}}
+async function restoreKey(){try{if(!code)return;const old=LS("gd::pass");
+  if(old){pw=old;await kv("set",{k:await dk(old,code),code});LS("gd::pass",null)}
+  const ss=SS("gd::pass");if(ss){pw=ss;SS("gd::pass",null)}
+  if(!pw){const r=await kv("get");if(r&&r.k&&r.code===code){KY=r.k;pw="•"}}}catch(e){}}
 let code=(LS("gd::code")||"").trim(),C=null,syncMsg="",pend={},pcfg=false,tm=null,imgc={},seenM={},pw=(LS("gd::pass")||SS("gd::pass")||""),KY=null,vok=false,mig={},am=false;const CFG0=JSON.stringify(cfg);
 const BAD="☁ parola yanlış: aşağıdan \"Parolayı yeniden gir\" de",mk=k=>k.slice(0,7),did=s=>"gd_"+code+(s?"_"+s:"");
 async function cloud(){if(C)return C;const fs=window.__fs||await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"),ap=window.__fa||await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");C={fs,db:fs.getFirestore(ap.initializeApp(FBC))};return C}
 const te=new TextEncoder(),td=new TextDecoder();
 const b64=b=>{let s="";const a=new Uint8Array(b);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
 const ub64=s=>{const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a};
-async function ckey(){if(KY)return KY;const m=await crypto.subtle.importKey("raw",te.encode(pw),"PBKDF2",false,["deriveKey"]);KY=await crypto.subtle.deriveKey({name:"PBKDF2",salt:te.encode("gd1:"+code),iterations:250000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);return KY}
+async function dk(p,c){const m=await crypto.subtle.importKey("raw",te.encode(p),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:te.encode("gd1:"+c),iterations:250000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function ckey(){if(KY)return KY;KY=await dk(pw,code);return KY}
 async function enc(by){const iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:"AES-GCM",iv},await ckey(),by),o=new Uint8Array(12+c.byteLength);o.set(iv);o.set(new Uint8Array(c),12);return b64(o)}
 async function dec(t){const a=ub64(t);return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(0,12)},await ckey(),a.slice(12)))}
 const encJ=async o=>({_u:o._u||0,e:await enc(te.encode(JSON.stringify(o)))});
@@ -642,7 +665,7 @@ async function signOut(){
  clearTimeout(tm);
  if(pw&&(Object.keys(pend).length||pcfg)){setMsg("☁ eşitleniyor…");await flush();
   if((Object.keys(pend).length||pcfg)&&!confirm("Son değişiklikler buluta gönderilemedi. Yine de çıkış yapılırsa bunlar kaybolur. Çıkış yapılsın mı?"))return}
- if(wch){try{wch()}catch(e){}wch=null}code="";pw="";pend={};pcfg=false;imgc={};seenM={};mig={};syncMsg="";am=false;warn="";resetKey();
+ if(wch){try{wch()}catch(e){}wch=null}code="";pw="";kv("del").catch(()=>{});pend={};pcfg=false;imgc={};seenM={};mig={};syncMsg="";am=false;warn="";resetKey();
  ["gd::code","gd::pass","gd::days","gd::cfg","gd::theme","gd::tv","gd::tmr"].forEach(k=>LS(k,null));SS("gd::pass",null);tmrS=null;
  days={};cfg=JSON.parse(CFG0);norm();applyTheme(getTh());render()}
 document.addEventListener("click",e=>{if(am&&!e.target.closest(".acct")){am=false;const m=$(".acm");if(m)m.hidden=true}});
@@ -650,14 +673,14 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&am){am=false;const 
 function syncUI(top){const w=el("div","acct"),m=el("div","acm"),inp=(ph,t)=>{const i=el("input");i.type=t||"text";i.placeholder=ph;i.setAttribute("aria-label",ph);return i},
  chk=(a,b)=>{if(a.length<8){warn="Parola en az 8 karakter olsun.";am=true;render();return false}if(a!==b){warn="İki parola aynı değil.";am=true;render();return false}return true},
  btn=el("button","acb"),av=el("span","av"),row=el("div","row");
- const rm=el("input"),rl=el("label","mu");rm.type="checkbox";rm.checked=LS("gd::rem")!=="0";rm.style.cssText="min-height:0;width:auto;margin-right:8px";rl.append(rm,document.createTextNode("Bu cihazda parolayı hatırla (ortak bilgisayarda kapat)"));
+ const rm=el("input"),rl=el("label","mu");rm.type="checkbox";rm.checked=LS("gd::rem")!=="0";rm.style.cssText="min-height:0;width:auto;margin-right:8px";rl.append(rm,document.createTextNode("Bu cihazda hatırla (parola saklanmaz, ortak bilgisayarda kapat)"));
  av.id="av";btn.setAttribute("aria-haspopup","true");btn.setAttribute("aria-expanded",String(am));
  m.hidden=!am;m.setAttribute("role","menu");
  if(code&&pw){const bad=syncMsg===BAD;av.textContent=bad?"!":ini();if(bad)av.classList.add("wv");btn.classList.add("solo");btn.setAttribute("aria-label","Hesap menüsü");btn.append(av);
   const st=el("span","mu",syncMsg||"☁ bağlı"),pl=el("button","","Şimdi çek"),out=el("button","","Çıkış yap");st.id="sb";
   pl.onclick=pull;out.onclick=signOut;row.append(pl,out);
   m.append(el("strong","","🔒 "+code),st);
-  if(bad){const rp=el("button","pri","Parolayı yeniden gir");rp.onclick=()=>{pw="";LS("gd::pass",null);SS("gd::pass",null);resetKey();syncMsg="";am=true;render()};m.append(rp)}
+  if(bad){const rp=el("button","pri","Parolayı yeniden gir");rp.onclick=()=>{pw="";LS("gd::pass",null);SS("gd::pass",null);kv("del").catch(()=>{});resetKey();syncMsg="";am=true;render()};m.append(rp)}
   m.append(row)}
  else if(code){av.textContent="!";av.classList.add("wv");btn.append(av,el("span","","Parola gerekli"));
   const p1=inp("şifreleme parolası (en az 8 karakter)","password"),p2=inp("parolayı tekrar yaz","password"),b=el("button","pri","Şifrelemeyi aç"),out=el("button","","Çıkış yap");
@@ -678,6 +701,7 @@ async function init(){
  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&code&&pw&&Date.now()-lastPull>60000){lastPull=Date.now();pull()}});
  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();inst=()=>e.prompt();render()});
  try{if(navigator.serviceWorker)navigator.serviceWorker.register("sw.js")}catch(e){}
+ await restoreKey();
  try{const g=new URLSearchParams(location.search).get("go");if(g==="body")view="body";else if(g==="search"){view="month";want="sq"}else if(g==="timer"){view="day";want="tmr"}else if(g==="day")view="day"}catch(e){}
  am=!!code&&!pw;render();if(want){const t=want==="sq"?document.getElementById("sq"):document.querySelector(".card.tmr");if(t){t.scrollIntoView({block:"center"});if(want==="sq")t.focus()}want=""}if(code&&pw)pull()}
 init();
