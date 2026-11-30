@@ -262,39 +262,63 @@ function render(){
  (view==="day"?dayV:view==="week"?weekV:view==="cfg"?cfgV:view==="body"?bodyV:monthV)(r)}
 const FBC={apiKey:"AIzaSyDrysYazAluTiybiE5nSuEw9y8M4l1NplY",authDomain:"almanca-plan.firebaseapp.com",projectId:"almanca-plan",storageBucket:"almanca-plan.firebasestorage.app",messagingSenderId:"996028901799",appId:"1:996028901799:web:0538c9bd4af0091031ee82"};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
-let code=(LS("gd::code")||"").trim(),C=null,syncMsg="",pend={},pcfg=false,tm=null,imgc={},seenM={};
-const mk=k=>k.slice(0,7),did=s=>"gd_"+code+(s?"_"+s:"");
+let code=(LS("gd::code")||"").trim(),C=null,syncMsg="",pend={},pcfg=false,tm=null,imgc={},seenM={},pw=(LS("gd::pass")||""),KY=null,vok=false,mig={};
+const BAD="☁ parola yanlış: Bağlantıyı kes de, doğru parolayla yeniden bağlan",mk=k=>k.slice(0,7),did=s=>"gd_"+code+(s?"_"+s:"");
 async function cloud(){if(C)return C;const fs=window.__fs||await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"),ap=window.__fa||await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");C={fs,db:fs.getFirestore(ap.initializeApp(FBC))};return C}
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=b=>{let s="";const a=new Uint8Array(b);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
+const ub64=s=>{const r=atob(s),a=new Uint8Array(r.length);for(let i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a};
+async function ckey(){if(KY)return KY;const m=await crypto.subtle.importKey("raw",te.encode(pw),"PBKDF2",false,["deriveKey"]);KY=await crypto.subtle.deriveKey({name:"PBKDF2",salt:te.encode("gd1:"+code),iterations:250000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);return KY}
+async function enc(by){const iv=crypto.getRandomValues(new Uint8Array(12)),c=await crypto.subtle.encrypt({name:"AES-GCM",iv},await ckey(),by),o=new Uint8Array(12+c.byteLength);o.set(iv);o.set(new Uint8Array(c),12);return b64(o)}
+async function dec(t){const a=ub64(t);return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(0,12)},await ckey(),a.slice(12)))}
+const encJ=async o=>({_u:o._u||0,e:await enc(te.encode(JSON.stringify(o)))});
+const decJ=async o=>o&&o.e?JSON.parse(td.decode(await dec(o.e))):o;
+async function verify(){if(vok)return;const{fs,db}=await cloud(),main=fs.doc(db,"users",did()),sn=await fs.getDoc(main),d=sn.exists()?sn.data():{};
+ if(d.chk){let ok=false;try{ok=td.decode(await dec(d.chk))==="ok"}catch(e){}if(!ok)throw{code:"badpass"}}
+ else await fs.setDoc(main,{chk:await enc(te.encode("ok"))},{merge:true});
+ vok=true}
+function resetKey(){KY=null;vok=false}
 function persist(){LS("gd::days",JSON.stringify(days));LS("gd::cfg",JSON.stringify(cfg))}
 function setMsg(t){syncMsg=t;const b=$("#sb");if(b)b.textContent=t}
-function queue(){if(!code)return;clearTimeout(tm);setMsg("☁ eşitleniyor…");tm=setTimeout(flush,1200)}
-async function flush(){if(!code)return;const p=pend,pc=pcfg;pend={};pcfg=false;
- try{const{fs,db}=await cloud(),main=fs.doc(db,"users",did());
+function queue(){if(!code||!pw)return;clearTimeout(tm);setMsg("☁ eşitleniyor…");tm=setTimeout(flush,1200)}
+async function flush(){if(!code||!pw)return;const p=pend,pc=pcfg;pend={};pcfg=false;
+ try{await verify();const{fs,db}=await cloud(),main=fs.doc(db,"users",did());
   for(const k of Object.keys(p)){const m=mk(k),ref=fs.doc(db,"users",did(m));
-   try{await fs.updateDoc(ref,new fs.FieldPath("days",k),p[k])}catch(e){await fs.setDoc(ref,{days:{[k]:p[k]}},{merge:true})}
+   const v=await encJ(p[k]);try{await fs.updateDoc(ref,new fs.FieldPath("days",k),v)}catch(e){await fs.setDoc(ref,{days:{[k]:v}},{merge:true})}
    if(!seenM[m]){await fs.setDoc(main,{months:fs.arrayUnion(m)},{merge:true});seenM[m]=1}}
-  if(pc){try{await fs.updateDoc(main,{cfg})}catch(e){await fs.setDoc(main,{cfg},{merge:true})}}
-  setMsg("☁ eşitlendi ✓")}catch(e){Object.keys(p).forEach(k=>{pend[k]=pend[k]||p[k]});pcfg=pcfg||pc;setMsg("☁ bağlantı hatası")}}
-async function pull(){if(!code)return;setMsg("☁ çekiliyor…");
- try{const{fs,db}=await cloud(),ms=await fs.getDoc(fs.doc(db,"users",did())),md=ms.exists()?ms.data():{},mo=md.months||[];
-  if(md.cfg&&(md.cfg._u||0)>=(cfg._u||0)){cfg=md.cfg;norm()}else if(cfg._u)pcfg=true;
+  if(pc){const v=await encJ(cfg);try{await fs.updateDoc(main,{cfg:v})}catch(e){await fs.setDoc(main,{cfg:v},{merge:true})}}
+  setMsg("☁ eşitlendi ✓")}catch(e){Object.keys(p).forEach(k=>{pend[k]=pend[k]||p[k]});pcfg=pcfg||pc;setMsg(e&&e.code==="badpass"?BAD:"☁ bağlantı hatası")}}
+async function pull(){if(!code||!pw)return;setMsg("☁ çekiliyor…");
+ try{await verify();const{fs,db}=await cloud(),ms=await fs.getDoc(fs.doc(db,"users",did())),md=ms.exists()?ms.data():{},mo=md.months||[];
+  if(md.cfg&&(md.cfg._u||0)>=(cfg._u||0)){cfg=await decJ(md.cfg);norm();if(!md.cfg.e)pcfg=true}else if(cfg._u)pcfg=true;
   for(const m of mo){seenM[m]=1;const s=await fs.getDoc(fs.doc(db,"users",did(m)));if(!s.exists())continue;const dd=s.data().days||{};
-   for(const k of Object.keys(dd)){const l=days[k];if(!l||(dd[k]._u||0)>(l._u||0))days[k]=dd[k];else if((l._u||0)>(dd[k]._u||0))pend[k]=l}}
+   for(const k of Object.keys(dd)){const l=days[k];if(!l||(dd[k]._u||0)>(l._u||0))days[k]=await decJ(dd[k]);else if((l._u||0)>(dd[k]._u||0))pend[k]=l;if(!dd[k].e)pend[k]=days[k]}}
   Object.keys(days).forEach(k=>{if(!mo.includes(mk(k)))pend[k]=days[k]});
-  persist();render();if(Object.keys(pend).length||pcfg)await flush();else setMsg("☁ eşitlendi ✓")}catch(e){setMsg("☁ bağlantı hatası")}}
+  persist();render();if(Object.keys(pend).length||pcfg)await flush();else setMsg("☁ eşitlendi ✓")}catch(e){setMsg(e&&e.code==="badpass"?BAD:"☁ bağlantı hatası")}}
 function shrink(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{let s=Math.min(1,2400/Math.max(i.width,i.height)),q=.88,o;const c=document.createElement("canvas");for(;;){c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);o=c.toDataURL("image/jpeg",q);if(o.length<3100000||s<.3)break;s*=.88;q=Math.max(.72,q-.03)}URL.revokeObjectURL(u);ok(o)};i.onerror=()=>no({code:"unsupported_type"});i.src=u})}
 const CH=780000,imgk=(id,i)=>"img_"+id+(i?"_"+i:"");
-assets={async upload(f){if(!code)throw{code:"sync_off"};const u=await shrink(f),id=Math.random().toString(36).slice(2,10)+Date.now().toString(36),{fs,db}=await cloud(),parts=[];for(let p=0;p<u.length;p+=CH)parts.push(u.slice(p,p+CH));
-  await Promise.all(parts.map((d,i)=>fs.setDoc(fs.doc(db,"users",did(imgk(id,i))),i?{d}:{d,n:parts.length})));imgc[id]=u;return{id,url:""}},
+async function putImg(id,u){const{fs,db}=await cloud(),e=await enc(ub64(u.slice(u.indexOf(",")+1))),parts=[];for(let p=0;p<e.length;p+=CH)parts.push(e.slice(p,p+CH));
+ await Promise.all(parts.map((d,i)=>fs.setDoc(fs.doc(db,"users",did(imgk(id,i))),i?{d}:{d,n:parts.length,x:1})))}
+assets={async upload(f){if(!code||!pw)throw{code:"sync_off"};await verify();const u=await shrink(f),id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);await putImg(id,u);imgc[id]=u;return{id,url:""}},
  async delete(id){delete imgc[id];if(!code)return;const{fs,db}=await cloud();await Promise.all([0,1,2,3,4,5].map(i=>fs.deleteDoc(fs.doc(db,"users",did(imgk(id,i)))).catch(()=>{})))}};
-async function loadImg(id,m,a){let u=imgc[id];try{if(!u){const{fs,db}=await cloud(),s=await fs.getDoc(fs.doc(db,"users",did(imgk(id,0))));if(s.exists()){const x=s.data(),n=x.n||1;u=x.d;if(n>1){const r=await Promise.all(Array.from({length:n-1},(_,k)=>fs.getDoc(fs.doc(db,"users",did(imgk(id,k+1))))));u+=r.map(z=>z.exists()?z.data().d:"").join("")}}else u="";imgc[id]=u}}catch(e){}
+async function loadImg(id,m,a){let u=imgc[id];
+ try{if(!u){const{fs,db}=await cloud(),sn=await fs.getDoc(fs.doc(db,"users",did(imgk(id,0))));
+  if(sn.exists()){const x=sn.data(),n=x.n||1;let r=x.d;
+   if(n>1){const z=await Promise.all(Array.from({length:n-1},(_,k)=>fs.getDoc(fs.doc(db,"users",did(imgk(id,k+1))))));r+=z.map(q=>q.exists()?q.data().d:"").join("")}
+   if(x.x){if(pw)u="data:image/jpeg;base64,"+b64(await dec(r))}
+   else{u=r;if(pw)(async()=>{try{await verify();if(!mig[id]){mig[id]=1;await putImg(id,r)}}catch(e){}})()}
+   if(u)imgc[id]=u}}}catch(e){}
  if(!u)return;const h=URL.createObjectURL(await(await fetch(u)).blob());m.src=h;a.href=h;a.target="_blank";a.rel="noopener"}
-function syncUI(r){const c=el("div","card form");
- if(code){const b=el("span","mu",syncMsg||"☁ bağlı");b.id="sb";const pl=el("button","","Şimdi çek"),off=el("button","","Bağlantıyı kes");
-  pl.onclick=pull;off.onclick=()=>{code="";LS("gd::code",null);render()};c.append(el("strong","","☁ "+code),b,pl,off)}
- else{const i=el("input");i.type="text";i.placeholder="senkron kodu (örn. lev-gunluk-97)";i.maxLength=60;i.setAttribute("aria-label","Senkron kodu");
-  const b=el("button","pri","Bağlan");b.onclick=()=>{const v=i.value.trim().toLowerCase().replace(/\s+/g,"-").replace(/[\/#\[\]?%]/g,"");if(v.length<6){warn="Kod en az 6 karakter olsun, tahmin edilmesi zor bir şey seç.";render();return}code=v;LS("gd::code",v);warn="";render();pull()};
-  c.append(el("span","mu","Telefonda ve bilgisayarda aynı veriyi görmek için bir kod belirle ve aynı kodu iki cihaza da gir. Kod senin anahtarın, kimseyle paylaşma."),i,b)}
+function syncUI(r){const c=el("div","card form"),inp=(ph,t)=>{const i=el("input");i.type=t||"text";i.placeholder=ph;i.setAttribute("aria-label",ph);return i},
+ chk=(a,b)=>{if(a.length<8){warn="Parola en az 8 karakter olsun.";render();return false}if(a!==b){warn="İki parola aynı değil.";render();return false}return true};
+ if(code&&pw){const b=el("span","mu",syncMsg||"☁ bağlı"),pl=el("button","","Şimdi çek"),off=el("button","","Bağlantıyı kes");b.id="sb";
+  pl.onclick=pull;off.onclick=()=>{code="";pw="";LS("gd::code",null);LS("gd::pass",null);resetKey();render()};c.append(el("strong","","🔒 "+code),b,pl,off)}
+ else if(code){const p1=inp("şifreleme parolası (en az 8 karakter)","password"),p2=inp("parolayı tekrar yaz","password"),b=el("button","pri","Şifrelemeyi aç");
+  b.onclick=()=>{if(!chk(p1.value,p2.value))return;pw=p1.value;LS("gd::pass",pw);resetKey();warn="";render();pull()};
+  c.append(el("strong","","☁ "+code),el("span","mu","Verilerin cihazında şifrelenip öyle Firebase'e gidecek. Aynı parolayı telefonda ve bilgisayarda yaz. Parolayı unutursan verilerin geri getirilemez."),p1,p2,b)}
+ else{const i=inp("senkron kodu (örn. mavi-kedi-tren-bulut-4821)"),p1=inp("şifreleme parolası (en az 8 karakter)","password"),p2=inp("parolayı tekrar yaz","password"),b=el("button","pri","Bağlan");i.maxLength=60;
+  b.onclick=()=>{const v=i.value.trim().toLowerCase().replace(/\s+/g,"-").replace(/[\/#\[\]?%]/g,"");if(v.length<6){warn="Kod en az 6 karakter olsun, tahmin edilmesi zor bir şey seç.";render();return}if(!chk(p1.value,p2.value))return;code=v;pw=p1.value;LS("gd::code",v);LS("gd::pass",pw);resetKey();warn="";render();pull()};
+  c.append(el("span","mu","Telefonda ve bilgisayarda aynı veriyi görmek için aynı kodu ve aynı parolayı iki cihaza da gir. Kod verinin adresi, parola ise şifresi: kimseyle paylaşma. Parolayı unutursan verilerin geri getirilemez."),i,p1,p2,b)}
  r.append(c)}
 async function init(){
  try{days=JSON.parse(LS("gd::days")||"{}")}catch(e){days={}}
@@ -302,6 +326,6 @@ async function init(){
  store={save:(k,o)=>{persist();pend[k]=o;queue()},cfg:o=>{o._u=Date.now();persist();pcfg=true;queue()}};
  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();inst=()=>e.prompt();render()});
  try{if(navigator.serviceWorker)navigator.serviceWorker.register("sw.js")}catch(e){}
- render();if(code)pull()}
+ render();if(code&&pw)pull()}
 init();
 </script></body></html>
