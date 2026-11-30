@@ -36,6 +36,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .tot{font-weight:700}
 .scroll{overflow-x:auto;margin-bottom:12px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.acct{position:relative;flex:none}
+.acb{display:flex;align-items:center;gap:8px;border-radius:999px;padding:3px 12px 3px 3px;font-weight:600;font-size:14px}
+.acb.solo{padding:3px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;font-weight:700;font-size:15px}
+.acm{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(330px,calc(100vw - 32px));box-sizing:border-box;background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.2)}
+.acm[hidden]{display:none}
+.acm input{width:100%;box-sizing:border-box}
+.acm .row{display:flex;gap:8px;flex-wrap:wrap}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:8px}
 .col{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:8px;min-height:180px}
 .dh{width:100%;text-align:left;font-weight:700;margin-bottom:4px}
@@ -109,7 +118,7 @@ function outV(r,k,d){
  const c=el("div","card"),im=d.imgs||[];c.append(el("strong","","Günün çıktıları"));
  const nt=el("textarea");nt.rows=3;nt.placeholder="Bugün ne ürettin? (notlar, bağlantılar)";nt.value=d.note||"";nt.setAttribute("aria-label","Günün notu");nt.onchange=()=>put(k,{note:nt.value},1);c.append(nt);
  if(assets){const fi=el("input");fi.type="file";fi.accept="image/*";fi.multiple=true;fi.setAttribute("aria-label","Görsel ekle");
-  fi.onchange=async()=>{const n=[...im];for(const f of fi.files){try{const u=await assets.upload(f);n.push({i:u.id,u:u.url})}catch(e){warn=e&&e.code==="sync_off"?"Görsel eklemek için önce yukarıdan senkron kodunu bağla.":"Görsel yüklenemedi ("+((e&&e.code)||"hata")+")."}}put(k,{imgs:n})};c.append(fi)}
+  fi.onchange=async()=>{const n=[...im];for(const f of fi.files){try{const u=await assets.upload(f);n.push({i:u.id,u:u.url})}catch(e){warn=e&&e.code==="sync_off"?"Görsel eklemek için önce sağ üstteki hesap menüsünden giriş yap.":"Görsel yüklenemedi ("+((e&&e.code)||"hata")+")."}}put(k,{imgs:n})};c.append(fi)}
  else c.append(el("p","mu","Görsel yükleme bu görünümde kullanılamıyor."));
  const g=el("div","gal");
  im.forEach((x,i)=>{const w=el("div","th"),a=el("a"),m=el("img"),b=el("button","x","×");loadImg(x.i,m,a);m.alt="Günün çıktısı "+(i+1);a.append(m);b.setAttribute("aria-label","Görseli sil");
@@ -250,7 +259,7 @@ function bodyV(r){
  f.append(ab);r.append(f)}
 function render(){
  const r=$("#app");r.textContent="";
- r.append(el("h1","","Günlük Defterim"));if(inst){const ib=el("button","","Masaüstü uygulaması olarak yükle");ib.onclick=()=>Promise.resolve(inst()).then(()=>{inst=null;render()},()=>{});r.append(ib)}syncUI(r);
+ const top=el("div","top");top.append(el("h1","","Günlük Defterim"));syncUI(top);r.append(top);if(inst){const ib=el("button","","Masaüstü uygulaması olarak yükle");ib.onclick=()=>Promise.resolve(inst()).then(()=>{inst=null;render()},()=>{});r.append(ib)}
  const tabs=el("nav","tabs");
  [["day","Günlük"],["week","Haftalık"],["month","Aylık"],["body","Vücut"],["cfg","Başlıklar"]].forEach(([v,t])=>{const b=el("button",v===view?"on":"",t);b.onclick=()=>{view=v;render()};tabs.append(b)});
  r.append(tabs);
@@ -262,8 +271,8 @@ function render(){
  (view==="day"?dayV:view==="week"?weekV:view==="cfg"?cfgV:view==="body"?bodyV:monthV)(r)}
 const FBC={apiKey:"AIzaSyDrysYazAluTiybiE5nSuEw9y8M4l1NplY",authDomain:"almanca-plan.firebaseapp.com",projectId:"almanca-plan",storageBucket:"almanca-plan.firebasestorage.app",messagingSenderId:"996028901799",appId:"1:996028901799:web:0538c9bd4af0091031ee82"};
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
-let code=(LS("gd::code")||"").trim(),C=null,syncMsg="",pend={},pcfg=false,tm=null,imgc={},seenM={},pw=(LS("gd::pass")||""),KY=null,vok=false,mig={};
-const BAD="☁ parola yanlış: Bağlantıyı kes de, doğru parolayla yeniden bağlan",mk=k=>k.slice(0,7),did=s=>"gd_"+code+(s?"_"+s:"");
+let code=(LS("gd::code")||"").trim(),C=null,syncMsg="",pend={},pcfg=false,tm=null,imgc={},seenM={},pw=(LS("gd::pass")||""),KY=null,vok=false,mig={},am=false;const CFG0=JSON.stringify(cfg);
+const BAD="☁ parola yanlış: aşağıdan \"Parolayı yeniden gir\" de",mk=k=>k.slice(0,7),did=s=>"gd_"+code+(s?"_"+s:"");
 async function cloud(){if(C)return C;const fs=window.__fs||await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"),ap=window.__fa||await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");C={fs,db:fs.getFirestore(ap.initializeApp(FBC))};return C}
 const te=new TextEncoder(),td=new TextDecoder();
 const b64=b=>{let s="";const a=new Uint8Array(b);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
@@ -279,7 +288,7 @@ async function verify(){if(vok)return;const{fs,db}=await cloud(),main=fs.doc(db,
  vok=true}
 function resetKey(){KY=null;vok=false}
 function persist(){LS("gd::days",JSON.stringify(days));LS("gd::cfg",JSON.stringify(cfg))}
-function setMsg(t){syncMsg=t;const b=$("#sb");if(b)b.textContent=t}
+function setMsg(t){syncMsg=t;const b=$("#sb"),v=$("#av");if(b)b.textContent=t;if(v){const x=t===BAD;v.textContent=x?"!":ini();v.style.background=x?"var(--c4)":""}}
 function queue(){if(!code||!pw)return;clearTimeout(tm);setMsg("☁ eşitleniyor…");tm=setTimeout(flush,1200)}
 async function flush(){if(!code||!pw)return;const p=pend,pc=pcfg;pend={};pcfg=false;
  try{await verify();const{fs,db}=await cloud(),main=fs.doc(db,"users",did());
@@ -309,23 +318,44 @@ async function loadImg(id,m,a){let u=imgc[id];
    else{u=r;if(pw)(async()=>{try{await verify();if(!mig[id]){mig[id]=1;await putImg(id,r)}}catch(e){}})()}
    if(u)imgc[id]=u}}}catch(e){}
  if(!u)return;const h=URL.createObjectURL(await(await fetch(u)).blob());m.src=h;a.href=h;a.target="_blank";a.rel="noopener"}
-function syncUI(r){const c=el("div","card form"),inp=(ph,t)=>{const i=el("input");i.type=t||"text";i.placeholder=ph;i.setAttribute("aria-label",ph);return i},
- chk=(a,b)=>{if(a.length<8){warn="Parola en az 8 karakter olsun.";render();return false}if(a!==b){warn="İki parola aynı değil.";render();return false}return true};
- if(code&&pw){const b=el("span","mu",syncMsg||"☁ bağlı"),pl=el("button","","Şimdi çek"),off=el("button","","Bağlantıyı kes");b.id="sb";
-  pl.onclick=pull;off.onclick=()=>{code="";pw="";LS("gd::code",null);LS("gd::pass",null);resetKey();render()};c.append(el("strong","","🔒 "+code),b,pl,off)}
- else if(code){const p1=inp("şifreleme parolası (en az 8 karakter)","password"),p2=inp("parolayı tekrar yaz","password"),b=el("button","pri","Şifrelemeyi aç");
-  b.onclick=()=>{if(!chk(p1.value,p2.value))return;pw=p1.value;LS("gd::pass",pw);resetKey();warn="";render();pull()};
-  c.append(el("strong","","☁ "+code),el("span","mu","Verilerin cihazında şifrelenip öyle Firebase'e gidecek. Aynı parolayı telefonda ve bilgisayarda yaz. Parolayı unutursan verilerin geri getirilemez."),p1,p2,b)}
- else{const i=inp("senkron kodu (örn. mavi-kedi-tren-bulut-4821)"),p1=inp("şifreleme parolası (en az 8 karakter)","password"),p2=inp("parolayı tekrar yaz","password"),b=el("button","pri","Bağlan");i.maxLength=60;
-  b.onclick=()=>{const v=i.value.trim().toLowerCase().replace(/\s+/g,"-").replace(/[\/#\[\]?%]/g,"");if(v.length<6){warn="Kod en az 6 karakter olsun, tahmin edilmesi zor bir şey seç.";render();return}if(!chk(p1.value,p2.value))return;code=v;pw=p1.value;LS("gd::code",v);LS("gd::pass",pw);resetKey();warn="";render();pull()};
-  c.append(el("span","mu","Telefonda ve bilgisayarda aynı veriyi görmek için aynı kodu ve aynı parolayı iki cihaza da gir. Kod verinin adresi, parola ise şifresi: kimseyle paylaşma. Parolayı unutursan verilerin geri getirilemez."),i,p1,p2,b)}
- r.append(c)}
+const ini=()=>(code||"?").charAt(0).toUpperCase();
+async function signOut(){
+ if(!confirm("Çıkış yapınca bu cihazdaki günlük verilerin silinecek (bulutta şifreli kopyası kalır). Devam edilsin mi?"))return;
+ clearTimeout(tm);
+ if(pw&&(Object.keys(pend).length||pcfg)){setMsg("☁ eşitleniyor…");await flush();
+  if((Object.keys(pend).length||pcfg)&&!confirm("Son değişiklikler buluta gönderilemedi. Yine de çıkış yapılırsa bunlar kaybolur. Çıkış yapılsın mı?"))return}
+ code="";pw="";pend={};pcfg=false;imgc={};seenM={};mig={};syncMsg="";am=false;warn="";resetKey();
+ ["gd::code","gd::pass","gd::days","gd::cfg"].forEach(k=>LS(k,null));
+ days={};cfg=JSON.parse(CFG0);norm();render()}
+document.addEventListener("click",e=>{if(am&&!e.target.closest(".acct")){am=false;const m=$(".acm");if(m)m.hidden=true}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&am){am=false;const m=$(".acm");if(m)m.hidden=true}});
+function syncUI(top){const w=el("div","acct"),m=el("div","acm"),inp=(ph,t)=>{const i=el("input");i.type=t||"text";i.placeholder=ph;i.setAttribute("aria-label",ph);return i},
+ chk=(a,b)=>{if(a.length<8){warn="Parola en az 8 karakter olsun.";am=true;render();return false}if(a!==b){warn="İki parola aynı değil.";am=true;render();return false}return true},
+ btn=el("button","acb"),av=el("span","av"),row=el("div","row");
+ av.id="av";btn.setAttribute("aria-haspopup","true");btn.setAttribute("aria-expanded",String(am));
+ m.hidden=!am;m.setAttribute("role","menu");
+ if(code&&pw){const bad=syncMsg===BAD;av.textContent=bad?"!":ini();if(bad)av.style.background="var(--c4)";btn.classList.add("solo");btn.setAttribute("aria-label","Hesap menüsü");btn.append(av);
+  const st=el("span","mu",syncMsg||"☁ bağlı"),pl=el("button","","Şimdi çek"),out=el("button","","Çıkış yap");st.id="sb";
+  pl.onclick=pull;out.onclick=signOut;row.append(pl,out);
+  m.append(el("strong","","🔒 "+code),st);
+  if(bad){const rp=el("button","pri","Parolayı yeniden gir");rp.onclick=()=>{pw="";LS("gd::pass",null);resetKey();syncMsg="";am=true;render()};m.append(rp)}
+  m.append(row)}
+ else if(code){av.textContent="!";av.style.background="var(--c4)";btn.append(av,el("span","","Parola gerekli"));
+  const p1=inp("şifreleme parolası (en az 8 karakter)","password"),p2=inp("parolayı tekrar yaz","password"),b=el("button","pri","Şifrelemeyi aç"),out=el("button","","Çıkış yap");
+  b.onclick=()=>{if(!chk(p1.value,p2.value))return;pw=p1.value;LS("gd::pass",pw);resetKey();warn="";am=false;render();pull()};out.onclick=signOut;
+  m.append(el("strong","","☁ "+code),el("span","mu","Verilerin cihazında şifrelenip öyle Firebase'e gidecek. Aynı parolayı telefonda ve bilgisayarda yaz. Parolayı unutursan verilerin geri getirilemez."),p1,p2);row.append(b,out);m.append(row)}
+ else{av.textContent="👤";btn.append(av,el("span","","Giriş yap"));
+  const i=inp("senkron kodu (örn. mavi-kedi-tren-bulut-4821)"),p1=inp("şifreleme parolası (en az 8 karakter)","password"),p2=inp("parolayı tekrar yaz","password"),b=el("button","pri","Giriş yap");i.maxLength=60;
+  b.onclick=()=>{const v=i.value.trim().toLowerCase().replace(/\s+/g,"-").replace(/[\/#\[\]?%]/g,"");if(v.length<6){warn="Kod en az 6 karakter olsun, tahmin edilmesi zor bir şey seç.";am=true;render();return}if(!chk(p1.value,p2.value))return;code=v;pw=p1.value;LS("gd::code",v);LS("gd::pass",pw);resetKey();warn="";am=false;render();pull()};
+  m.append(el("strong","","Hesabına giriş yap"),el("span","mu","Telefonda ve bilgisayarda aynı kodu ve aynı parolayı gir. Kod verinin adresi, parola ise şifresi: kimseyle paylaşma. Parolayı unutursan verilerin geri getirilemez."),i,p1,p2);row.append(b);m.append(row)}
+ btn.onclick=e=>{e.stopPropagation();am=!am;m.hidden=!am;btn.setAttribute("aria-expanded",String(am))};
+ w.append(btn,m);top.append(w)}
 async function init(){
  try{days=JSON.parse(LS("gd::days")||"{}")}catch(e){days={}}
  try{const c=JSON.parse(LS("gd::cfg"));if(c&&c.cats){cfg=c;norm()}}catch(e){}
  store={save:(k,o)=>{persist();pend[k]=o;queue()},cfg:o=>{o._u=Date.now();persist();pcfg=true;queue()}};
  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();inst=()=>e.prompt();render()});
  try{if(navigator.serviceWorker)navigator.serviceWorker.register("sw.js")}catch(e){}
- render();if(code&&pw)pull()}
+ am=!!code&&!pw;render();if(code&&pw)pull()}
 init();
 </script></body></html>
