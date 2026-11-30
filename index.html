@@ -282,10 +282,12 @@ async function pull(){if(!code)return;setMsg("☁ çekiliyor…");
    for(const k of Object.keys(dd)){const l=days[k];if(!l||(dd[k]._u||0)>(l._u||0))days[k]=dd[k];else if((l._u||0)>(dd[k]._u||0))pend[k]=l}}
   Object.keys(days).forEach(k=>{if(!mo.includes(mk(k)))pend[k]=days[k]});
   persist();render();if(Object.keys(pend).length||pcfg)await flush();else setMsg("☁ eşitlendi ✓")}catch(e){setMsg("☁ bağlantı hatası")}}
-function shrink(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{let s=Math.min(1,1100/Math.max(i.width,i.height)),q=.75,o;const c=document.createElement("canvas");for(;;){c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);o=c.toDataURL("image/jpeg",q);if(o.length<900000||s<.3)break;s*=.8;q=Math.max(.5,q-.05)}URL.revokeObjectURL(u);ok(o)};i.onerror=()=>no({code:"unsupported_type"});i.src=u})}
-assets={async upload(f){if(!code)throw{code:"sync_off"};const u=await shrink(f),id=Math.random().toString(36).slice(2,10)+Date.now().toString(36),{fs,db}=await cloud();await fs.setDoc(fs.doc(db,"users",did("img_"+id)),{d:u});imgc[id]=u;return{id,url:""}},
- async delete(id){delete imgc[id];if(!code)return;const{fs,db}=await cloud();await fs.deleteDoc(fs.doc(db,"users",did("img_"+id)))}};
-async function loadImg(id,m,a){let u=imgc[id];try{if(!u){const{fs,db}=await cloud(),s=await fs.getDoc(fs.doc(db,"users",did("img_"+id)));u=s.exists()?s.data().d:"";imgc[id]=u}}catch(e){}
+function shrink(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{let s=Math.min(1,2400/Math.max(i.width,i.height)),q=.88,o;const c=document.createElement("canvas");for(;;){c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);o=c.toDataURL("image/jpeg",q);if(o.length<3100000||s<.3)break;s*=.88;q=Math.max(.72,q-.03)}URL.revokeObjectURL(u);ok(o)};i.onerror=()=>no({code:"unsupported_type"});i.src=u})}
+const CH=780000,imgk=(id,i)=>"img_"+id+(i?"_"+i:"");
+assets={async upload(f){if(!code)throw{code:"sync_off"};const u=await shrink(f),id=Math.random().toString(36).slice(2,10)+Date.now().toString(36),{fs,db}=await cloud(),parts=[];for(let p=0;p<u.length;p+=CH)parts.push(u.slice(p,p+CH));
+  await Promise.all(parts.map((d,i)=>fs.setDoc(fs.doc(db,"users",did(imgk(id,i))),i?{d}:{d,n:parts.length})));imgc[id]=u;return{id,url:""}},
+ async delete(id){delete imgc[id];if(!code)return;const{fs,db}=await cloud();await Promise.all([0,1,2,3,4,5].map(i=>fs.deleteDoc(fs.doc(db,"users",did(imgk(id,i)))).catch(()=>{})))}};
+async function loadImg(id,m,a){let u=imgc[id];try{if(!u){const{fs,db}=await cloud(),s=await fs.getDoc(fs.doc(db,"users",did(imgk(id,0))));if(s.exists()){const x=s.data(),n=x.n||1;u=x.d;if(n>1){const r=await Promise.all(Array.from({length:n-1},(_,k)=>fs.getDoc(fs.doc(db,"users",did(imgk(id,k+1))))));u+=r.map(z=>z.exists()?z.data().d:"").join("")}}else u="";imgc[id]=u}}catch(e){}
  if(!u)return;const h=URL.createObjectURL(await(await fetch(u)).blob());m.src=h;a.href=h;a.target="_blank";a.rel="noopener"}
 function syncUI(r){const c=el("div","card form");
  if(code){const b=el("span","mu",syncMsg||"☁ bağlı");b.id="sb";const pl=el("button","","Şimdi çek"),off=el("button","","Bağlantıyı kes");
