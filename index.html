@@ -216,6 +216,8 @@ input[type=color]{padding:2px;width:52px;height:44px;cursor:pointer}
 .qa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .qa button{min-height:40px;padding:6px 12px;font-weight:600}
 .qa button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.db{cursor:copy}
+.ghost{position:absolute;left:0;right:0;box-sizing:border-box;border:2px dashed var(--ac);border-radius:8px;pointer-events:none;background:color-mix(in srgb,var(--ac) 12%,transparent)}
 </style></head>
 <body><div id="app"></div>
 <script>
@@ -371,7 +373,7 @@ function timerV(r,pick){const c=el("div","card tmr");
  else{const bs=el("button","pri","▶ Kronometreyi başlat");c.append(el("div","mu","Yukarıda seçili kategoriyle süre tutar, bitirince blok otomatik eklenir."),bs);
   bs.onclick=()=>{let[cn,sn]=pick();if(!cn||cn==="__new"){warn="Kronometre için yukarıdaki listeden bir kategori seç.";render();return}if(sn==="__new")sn="";warn="";tmrS={c:cn,s:sn,t0:Date.now()};cfg.tmr=tmrS;store.cfg(cfg);render()}}
  r.append(c)}
-let ut=null,want="",wlk=null,wlb=0,qs="";
+let wq=null,ut=null,want="",wlk=null,wlb=0,qs="";
 async function wl(){if(wlb)return;wlb=1;try{const need=!!tmrS||restEnd>Date.now();if(need&&!wlk&&navigator.wakeLock&&document.visibilityState==="visible"){wlk=await navigator.wakeLock.request("screen");wlk.addEventListener("release",()=>{wlk=null})}else if(!need&&wlk){const x=wlk;wlk=null;await x.release()}}catch(e){wlk=null}wlb=0}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wl()});
 const tx=v=>{v=v==null?"":String(v);return /^[=+\-@]/.test(v)?"'"+v:v};
@@ -395,6 +397,18 @@ function recV(r){const c=el("div","card"),L=el("div");c.append(el("strong","","T
  DN.forEach((n,j)=>{const b=el("button","",n);b.setAttribute("aria-pressed","false");b.onclick=()=>{on.has(j)?on.delete(j):on.add(j);b.classList.toggle("on",on.has(j));b.setAttribute("aria-pressed",String(on.has(j)))};wd.append(b)});
  ad.onclick=()=>{const m=Math.round(parseFloat(hr.value)*60);if(!(m>0)){hr.focus();return}if(!on.size){wd.querySelector("button").focus();return}cfg.rec=cfg.rec||[];cfg.rec.push({id:bid(),c:sel.value,s:sub.value,m,t:st.value||"",n:nt.value.trim(),days:[...on].sort()});saveCfg()};
  f.append(sel,sub,st,hr,nt,ad);c.append(wd,f);r.append(c)}
+function cmpV(ks){const ps=ks.map(k=>key(addD(fromKey(k),-7))),a=tot(ks),b=tot(ps),A=Object.values(a).reduce((p,q)=>p+q,0),B=Object.values(b).reduce((p,q)=>p+q,0);if(!A&&!B)return el("span");
+ const w=el("div"),sg=m=>(m>0?"+":m<0?"−":"")+fmtH(Math.abs(m));
+ w.append(el("div","mu","Geçen haftaya göre toplam: "+(B?sg(A-B)+" (geçen hafta "+fmtH(B)+")":"geçen hafta kayıt yok")));
+ if(B){const ch=el("div","chips");[...new Set([...Object.keys(a),...Object.keys(b)])].forEach(c=>{const d=(a[c]||0)-(b[c]||0);if(Math.abs(d)<6)return;const x=el("span","chip"),i=el("i");i.style.background=col(c);x.append(i,document.createTextNode(c+" "+sg(d)));ch.append(x)});if(ch.childNodes.length)w.append(ch)}
+ return w}
+function weekAddV(r,ks){if(!wq||!ks.includes(wq.k))return;const k=wq.k,d=get(k),bl=d.blocks||[],f=el("div","card form addb"),sel=el("select"),sub=el("select"),hr=el("input"),st=el("input"),nt=el("input"),ad=el("button","pri","Ekle"),cn=el("button","","Vazgeç"),dt=fromKey(k);f.id="wqf";
+ f.append(el("strong","",DN[(dt.getDay()+6)%7]+" "+dt.getDate()+" "+MN[dt.getMonth()]+" · blok ekle"));
+ cfg.cats.forEach(x=>sel.append(new Option(x.n,x.n)));if(cfg.cats.some(x=>x.n===lc))sel.value=lc;
+ const fill=()=>{sub.textContent="";const x=cfg.cats.find(y=>y.n===sel.value);sub.append(new Option("Alt başlık yok",""));(x?x.s:[]).forEach(t=>sub.append(new Option(t,t)))};sel.onchange=()=>{lc=sel.value;ls="";fill()};fill();if([...sub.options].some(o=>o.value===ls))sub.value=ls;
+ sel.setAttribute("aria-label","Kategori");sub.setAttribute("aria-label","Alt başlık");hr.type="number";hr.min="0";hr.step="0.25";hr.value="1";hr.setAttribute("aria-label","Süre (saat)");st.type="time";st.value=wq.t;st.setAttribute("aria-label","Başlangıç saati");nt.type="text";nt.placeholder="Not (isteğe bağlı)";
+ ad.onclick=()=>{const m=Math.round(parseFloat(hr.value)*60);if(!(m>0)){hr.focus();return}const t=st.value||wq.t;lc=sel.value;ls=sub.value;wq=null;put(k,{wake:d.wake||"",blocks:[...bl,{id:bid(),c:sel.value,s:sub.value,m,n:nt.value.trim(),t}]})};
+ cn.onclick=()=>{wq=null;render()};f.append(sel,sub,st,hr,nt,ad,cn);r.append(f)}
 function searchV(r){const c=el("div","card"),i=el("input"),o=el("div");i.type="search";i.id="sq";i.placeholder="Notlarda, bloklarda, hareketlerde ara";i.value=qs;i.setAttribute("aria-label","Ara");
  const go=()=>{qs=i.value;o.textContent="";const q=qs.trim().toLocaleLowerCase("tr");if(q.length<2)return;const hits=[];
   Object.keys(days).sort().reverse().forEach(k=>{const d=days[k],f=[];if(d.note)f.push(["Not",d.note]);(d.blocks||[]).forEach(b=>f.push(["Blok",b.c+(b.s?" / "+b.s:"")+(b.n?": "+b.n:"")]));(d.ex||[]).forEach(e=>f.push(["Antrenman",e.n]));f.forEach(([w,t])=>{if(t&&String(t).toLocaleLowerCase("tr").includes(q))hits.push([k,w,String(t)])})});
@@ -483,7 +497,9 @@ function weekV(r){
  ks.forEach((k,i)=>{const d=get(k),c=el("div"),hb=el("button","dh",DN[i]+" "+fromKey(k).getDate()+((d.imgs||[]).length?"  🖼"+d.imgs.length:""));
   if(k===key(new Date()))hb.classList.add("today");hb.onclick=()=>{cur=fromKey(k);view="day";render()};
   c.append(hb,el("div","mu wk",d.wake?"Uyanış "+d.wake:"Uyanış -"));
-  const body=el("div","db");body.style.height=(hi-lo)*H+"px";body.style.backgroundSize="100% "+H+"px";
+  const body=el("div","db");body.style.height=(hi-lo)*H+"px";body.style.backgroundSize="100% "+H+"px";body.title="Boş yere dokunarak blok ekle";
+  body.onclick=ev=>{if(ev.target!==body)return;const m=Math.min(hi*60-15,Math.max(lo*60,Math.round((lo*60+(ev.offsetY||0)/H*60)/15)*15));wq={k,t:hm(m)};render();setTimeout(()=>{const f=document.getElementById("wqf");if(f&&f.scrollIntoView)f.scrollIntoView({block:"nearest"})},0)};
+  if(wq&&wq.k===k){const gh=el("div","ghost");gh.style.top=(pm(wq.t)/60-lo)*H+"px";gh.style.height=H+"px";body.append(gh)}
   const a=sd[i].slice().sort((x,y)=>x.a-y.a),ln=[];
   a.forEach(b=>{let l=ln.findIndex(e=>e<=b.a);if(l<0){l=ln.length;ln.push(0)}ln[l]=b.z;b.l=l});
   const nl=Math.max(1,ln.length);
@@ -491,8 +507,8 @@ function weekV(r){
    e.style.top=(b.a/60-lo)*H+"px";e.style.height=Math.max(14,b.m/60*H-2)+"px";e.style.left=(b.l*100/nl)+"%";e.style.width=(100/nl)+"%";e.style.borderLeftColor=cl;e.style.background=cl+"33";
    e.title=hm(b.a)+"–"+hm(b.z)+" "+nm+(b.n?": "+b.n:"");e.append(el("b","",nm),el("span","",hm(b.a)+"–"+hm(b.z)));e.onclick=()=>{cur=fromKey(k);view="day";render()};body.append(e)});
   c.append(body,el("div","mu tt","Toplam "+fmtH(sum(d))+((d.ex||[]).length?" · "+d.ex.length+" hareket":"")));g.append(c)});
- const sc=el("div","scroll");sc.append(g);r.append(sc);
- const t=el("div","card");t.append(el("strong","","Haftanın özeti"),el("div","mu","Ortalama uyanış: "+avgWake(ks)),chips(tot(ks)),goals(ks,1),subs(ks),wo(ks));r.append(t)}
+ const sc=el("div","scroll");sc.append(g);r.append(sc);weekAddV(r,ks);
+ const t=el("div","card");t.append(el("strong","","Haftanın özeti"),el("div","mu","Ortalama uyanış: "+avgWake(ks)),wellV(ks),chips(tot(ks)),cmpV(ks),goals(ks,1),subs(ks),wo(ks));r.append(t)}
 function heatV(r,y,m,n){const c=el("div","card"),g=el("div","heat"),T=new Date(),ts=[...Array(n)].map((_,i)=>sum(get(key(new Date(y,m,i+1))))),mx=Math.max(1,...ts);
  c.append(el("strong","","Takvim"));DN.forEach(x=>g.append(el("span","hh",x)));for(let i=(new Date(y,m,1).getDay()+6)%7;i>0;i--)g.append(el("span"));
  for(let i=1;i<=n;i++){const d=new Date(y,m,i),s=ts[i-1],b=el("button","hc",String(i));b.style.setProperty("--p",s?Math.round(20+s/mx*70)+"%":"0%");b.style.color=s/mx>.6?"var(--on)":"var(--fg)";if(key(d)===key(T))b.classList.add("today");b.setAttribute("aria-label",i+" "+MN[m]+": "+(s?fmtH(s):"kayıt yok"));b.title=s?fmtH(s):"";b.onclick=()=>{cur=d;view="day";render()};g.append(b)}
