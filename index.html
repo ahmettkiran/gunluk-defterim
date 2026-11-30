@@ -213,6 +213,9 @@ input[type=color]{padding:2px;width:52px;height:44px;cursor:pointer}
 .scale>span{min-width:92px;font-weight:700}
 .scale button{flex:1;min-width:0;padding-left:0;padding-right:0}
 .scale button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.qa{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qa button{min-height:40px;padding:6px 12px;font-weight:600}
+.qa button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
 </style></head>
 <body><div id="app"></div>
 <script>
@@ -220,7 +223,7 @@ const PAL=["#2563eb","#16a34a","#7c3aed","#db2777","#d97706","#64748b","#0891b2"
 let cfg={cats:[{n:"3D",c:0,s:["Grup projesi","Eğitim (YouTube/Udemy)","Kişisel proje"]},{n:"Spor",c:1,s:[]},{n:"İngilizce",c:2,s:["Murphy","Vocab","Okuma","İzleme/dinleme"]},{n:"Hang out",c:3,s:[]},{n:"Yemek",c:4,s:[]},{n:"Diğer",c:5,s:[]}]};
 const col=n=>{const c=cfg.cats.find(x=>x.n===n);return c?(/^#[0-9a-f]{6}$/i.test(c.h)?c.h:PAL[c.c%PAL.length]):PAL[5]};
 const TPL={"İtiş":[{n:"Patlayıcı şınav",s:3,r:5},{n:"Dumbbell bench press",s:4,r:8},{n:"Tek kol dumbbell omuz press",s:3,r:8},{n:"Incline dumbbell press",s:3,r:10},{n:"Lateral raise",s:3,r:12},{n:"Triceps pushdown",s:3,r:12}],"Çekiş":[{n:"Medicine ball slam",s:3,r:8},{n:"Barfiks",s:4,r:6},{n:"Tek kol dumbbell row",s:3,r:10},{n:"Barbell row",s:3,r:8},{n:"Face pull",s:3,r:15},{n:"Dumbbell curl",s:3,r:10},{n:"Hammer curl",s:2,r:10}],"Bacak":[{n:"Box jump",s:4,r:5},{n:"Squat",s:4,r:6},{n:"Bulgarian split squat",s:3,r:8},{n:"Romanian deadlift",s:3,r:8},{n:"Leg curl",s:3,r:10},{n:"Tek bacak calf raise",s:3,r:12}]};
-const norm=()=>{cfg.tpl=cfg.tpl||JSON.parse(JSON.stringify(TPL));cfg.meas=cfg.meas||[];cfg.themes=cfg.themes||[]};norm();
+const norm=()=>{cfg.tpl=cfg.tpl||JSON.parse(JSON.stringify(TPL));cfg.meas=cfg.meas||[];cfg.rec=(Array.isArray(cfg.rec)?cfg.rec:[]).filter(x=>x&&Array.isArray(x.days)&&x.m>0&&typeof x.c==="string");cfg.themes=cfg.themes||[]};norm();
 let tmrS=null,ti=null,restEnd=0,eid="",bm="w",xn="",xm="w";
 const THEMES=[["siyah","Siyah","#000000","#e5e5e5","#1c1c1c"],["beyaz","Beyaz","#ffffff","#18181b","#18181b"],["lacivert","Lacivert","#0a1226","#60a5fa","#0f2a6b"],["pembe","Pembe","#fdf2f8","#db2777","#be185d"],["turuncu","Turuncu","#fff7ed","#f97316","#c2410c"],["sari","Sarı","#fefce8","#eab308","#facc15"],["mor","Mor","#f5f3ff","#7c3aed","#6d28d9"],["kirmizi","Kırmızı","#fef2f2","#dc2626","#b91c1c"]];
 const DARKS=["siyah","lacivert"];
@@ -298,7 +301,7 @@ function backupV(r){const c=el("div","card"),row=el("div","form"),ex=el("button"
   if(!confirm(ks.length+" günlük kayıt içe aktarılsın mı? Aynı günde iki kayıt varsa ikisi birleştirilir.")){return}
   ks.forEach(k=>{const o=cl(j.days[k]);if(!o)return;const l=days[k];if(!l)days[k]=o;else{const m=mergeDay(l,o);m._u=Date.now();days[k]=m}pend[k]=days[k]});
   const c2=j.cfg;if(c2&&Array.isArray(c2.cats)){c2.cats.forEach(x=>{if(x&&x.n&&!cfg.cats.some(y=>y.n===x.n))cfg.cats.push({n:String(x.n),c:+x.c||0,s:Array.isArray(x.s)?x.s.map(String):[],g:+x.g||0,h:/^#[0-9a-f]{6}$/i.test(x.h)?x.h:undefined})});
-   Object.keys(c2.tpl||{}).forEach(t=>{if(!cfg.tpl[t])cfg.tpl[t]=c2.tpl[t]});(c2.meas||[]).forEach(m=>{if(m&&m.d&&!cfg.meas.some(y=>y.d===m.d))cfg.meas.push(m)});cfg.meas.sort((a,b)=>a.d<b.d?-1:1);
+   Object.keys(c2.tpl||{}).forEach(t=>{if(!cfg.tpl[t])cfg.tpl[t]=c2.tpl[t]});(c2.meas||[]).forEach(m=>{if(m&&m.d&&!cfg.meas.some(y=>y.d===m.d))cfg.meas.push(m)});(c2.rec||[]).forEach(x=>{if(x&&x.id&&x.c&&x.m>0&&Array.isArray(x.days)&&!cfg.rec.some(y=>y.id===x.id))cfg.rec.push(x)});cfg.meas.sort((a,b)=>a.d<b.d?-1:1);
    (c2.themes||[]).forEach(t=>{if(t&&t.id&&t.a&&t.b&&!cfg.themes.some(y=>y.id===t.id))cfg.themes.push(t)});if(c2.pic&&!cfg.pic)cfg.pic=c2.pic}
   cfg._u=Date.now();pcfg=true;persist();queue();warn="✓ Yedek yüklendi: "+ks.length+" gün.";render()};
  row.append(ex,fl);c.append(row);
@@ -375,6 +378,23 @@ const tx=v=>{v=v==null?"":String(v);return /^[=+\-@]/.test(v)?"'"+v:v};
 const nc=v=>v==null?"":String(v).replace(".",",");
 const csv=rows=>"\ufeff"+rows.map(r=>r.map(v=>{v=v==null?"":String(v);return /[";\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(";")).join("\r\n");
 function dlf(name,text){const b=new Blob([text],{type:"text/csv;charset=utf-8"}),a=el("a");a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+const dur=m=>m%60===0?m/60+" sa":m<60?m+" dk":Math.floor(m/60)+" sa "+(m%60)+" dk";
+function quickV(r,k,d,bl){const ks=Object.keys(days).sort().reverse().slice(0,30),m={};
+ ks.forEach((x,i)=>(days[x].blocks||[]).forEach(b=>{if(!b.c||!(b.m>0)||!cfg.cats.some(y=>y.n===b.c))return;const id=b.c+"|"+(b.s||"")+"|"+b.m,e=m[id]||(m[id]={c:b.c,s:b.s||"",m:b.m,n:0,l:i});e.n++;e.l=Math.min(e.l,i)}));
+ const top=Object.values(m).sort((a,b)=>b.n-a.n||a.l-b.l).slice(0,6);if(!top.length)return;
+ const c=el("div","card");c.append(el("strong","","Hızlı ekle"),el("div","mu","Son günlerde en çok kullandıkların, dokununca bloğa eklenir."));
+ const q=el("div","qa");top.forEach(e=>{const b=el("button","",e.c+(e.s?" / "+e.s:"")+" · "+dur(e.m));b.onclick=()=>put(k,{wake:d.wake||"",blocks:[...bl,{id:bid(),c:e.c,s:e.s,m:e.m,n:"",t:nextStart(d)}]});q.append(b)});c.append(q);r.append(c)}
+function recApplyV(r,k,d,bl){const wd=(fromKey(k).getDay()+6)%7,ids=new Set([...bl.map(b=>b.id),...(d.del||[])]),pd=(cfg.rec||[]).filter(x=>x.days.includes(wd)&&!ids.has("R"+x.id+"_"+k));if(!pd.length)return;
+ const b=el("button","","🔁 Tekrar eden blokları ekle ("+pd.length+")");
+ b.onclick=()=>{let st=pm(nextStart(d));const nb=pd.map(x=>{const t=x.t||hm(st);st=pm(t)+x.m;return{id:"R"+x.id+"_"+k,c:x.c,s:x.s||"",m:x.m,n:x.n||"",t}});put(k,{wake:d.wake||"",blocks:[...bl,...nb]})};r.append(b)}
+function recV(r){const c=el("div","card"),L=el("div");c.append(el("strong","","Tekrar eden bloklar"),el("p","mu","Seçtiğin günlerde günlük ekranında tek dokunuşla eklenir."));
+ (cfg.rec||[]).forEach((x,i)=>{const row=el("div","form"),bt=el("button","x","×");bt.setAttribute("aria-label",x.c+" tekrar eden bloğunu sil");bt.onclick=()=>{const o=cfg.rec.splice(i,1)[0];saveCfg();undo("Tekrar eden blok silindi",()=>{cfg.rec.splice(i,0,o);saveCfg()})};row.append(el("span","",x.days.map(j=>DN[j]).join(" ")+" · "+x.c+(x.s?" / "+x.s:"")+" · "+dur(x.m)+(x.t?" · "+x.t:"")+(x.n?" · "+x.n:"")),bt);L.append(row)});c.append(L);
+ const f=el("div","form"),sel=el("select"),sub=el("select"),hr=el("input"),st=el("input"),nt=el("input"),wd=el("div","qa"),on=new Set(),ad=el("button","pri","Ekle");
+ cfg.cats.forEach(x=>sel.append(new Option(x.n,x.n)));const fill=()=>{sub.textContent="";const x=cfg.cats.find(y=>y.n===sel.value);sub.append(new Option("Alt başlık yok",""));(x?x.s:[]).forEach(t=>sub.append(new Option(t,t)))};sel.onchange=fill;fill();
+ sel.setAttribute("aria-label","Kategori");sub.setAttribute("aria-label","Alt başlık");hr.type="number";hr.min="0";hr.step="0.25";hr.placeholder="saat";hr.setAttribute("aria-label","Süre (saat)");st.type="time";st.title="Başlangıç saati (boşsa sırayla)";st.setAttribute("aria-label","Başlangıç saati");nt.type="text";nt.placeholder="Not (isteğe bağlı)";
+ DN.forEach((n,j)=>{const b=el("button","",n);b.setAttribute("aria-pressed","false");b.onclick=()=>{on.has(j)?on.delete(j):on.add(j);b.classList.toggle("on",on.has(j));b.setAttribute("aria-pressed",String(on.has(j)))};wd.append(b)});
+ ad.onclick=()=>{const m=Math.round(parseFloat(hr.value)*60);if(!(m>0)){hr.focus();return}if(!on.size){wd.querySelector("button").focus();return}cfg.rec=cfg.rec||[];cfg.rec.push({id:bid(),c:sel.value,s:sub.value,m,t:st.value||"",n:nt.value.trim(),days:[...on].sort()});saveCfg()};
+ f.append(sel,sub,st,hr,nt,ad);c.append(wd,f);r.append(c)}
 function searchV(r){const c=el("div","card"),i=el("input"),o=el("div");i.type="search";i.id="sq";i.placeholder="Notlarda, bloklarda, hareketlerde ara";i.value=qs;i.setAttribute("aria-label","Ara");
  const go=()=>{qs=i.value;o.textContent="";const q=qs.trim().toLocaleLowerCase("tr");if(q.length<2)return;const hits=[];
   Object.keys(days).sort().reverse().forEach(k=>{const d=days[k],f=[];if(d.note)f.push(["Not",d.note]);(d.blocks||[]).forEach(b=>f.push(["Blok",b.c+(b.s?" / "+b.s:"")+(b.n?": "+b.n:"")]));(d.ex||[]).forEach(e=>f.push(["Antrenman",e.n]));f.forEach(([w,t])=>{if(t&&String(t).toLocaleLowerCase("tr").includes(q))hits.push([k,w,String(t)])})});
@@ -437,6 +457,7 @@ function dayV(r){
   const sc=(lab,f,vals)=>{const row=el("div","scale");row.append(el("span","",lab));vals.forEach((t,i)=>{const b=el("button",d[f]===i+1?"on":"",t);b.setAttribute("aria-label",lab+" "+(i+1)+" / 5");b.setAttribute("aria-pressed",String(d[f]===i+1));b.onclick=()=>put(k,{wake:d.wake||"",blocks:bl,[f]:d[f]===i+1?0:i+1});row.append(b)});c.append(row)};
   sc("Ruh hali","mood",["😞","😕","😐","🙂","😄"]);sc("Enerji","energy",["1","2","3","4","5"]);r.append(c)}
  if(!bl.length){const pk=key(addD(cur,-1)),pd=get(pk),pb=pd.blocks||[];if(pb.length){const cb=el("button","","📋 Dünkü blokları kopyala ("+pb.length+")");cb.onclick=()=>put(k,{wake:d.wake||pd.wake||"",blocks:pb.map(b=>({...b,id:bid()}))});r.append(cb)}}
+ recApplyV(r,k,d,bl);quickV(r,k,d,bl);
  const f=el("div","card form addb"),sel=el("select"),sub=el("select");cfg.cats.forEach(c=>sel.append(new Option(c.n,c.n)));sel.append(new Option("+ Yeni kategori…","__new"));if(cfg.cats.some(x=>x.n===lc))sel.value=lc;const nc=el("input"),ns=el("input");nc.type=ns.type="text";nc.placeholder="Yeni kategori adı";ns.placeholder="Yeni alt başlık adı";nc.hidden=ns.hidden=true;
  const fill=()=>{sub.textContent="";const c=cfg.cats.find(x=>x.n===sel.value);sub.append(new Option("Alt başlık yok",""));(c?c.s:[]).forEach(s=>sub.append(new Option(s,s)));sub.append(new Option("+ Yeni alt başlık…","__new"));nc.hidden=sel.value!=="__new";ns.hidden=true};sel.onchange=()=>{lc=sel.value;ls="";fill();if(!nc.hidden)nc.focus()};sub.onchange=()=>{ls=sub.value==="__new"?"":sub.value;ns.hidden=sub.value!=="__new";if(!ns.hidden)ns.focus()};fill();if([...sub.options].some(o=>o.value===ls))sub.value=ls;
  const hr=el("input");hr.type="number";hr.min="0";hr.step="0.25";hr.placeholder="saat";hr.setAttribute("aria-label","Süre (saat)");const st=el("input");st.type="time";st.title="Başlangıç saati";st.setAttribute("aria-label","Başlangıç saati");st.value=nextStart(d);
@@ -503,7 +524,7 @@ function cfgV(r){
  cfg.cats.forEach((c,i)=>{
   const cd=el("div","card"),row=el("div","form"),nm=el("input");nm.type="text";nm.value=c.n;nm.setAttribute("aria-label","Kategori adı");
   nm.onchange=()=>{const v=nm.value.trim();if(!v||v===c.n||cfg.cats.some(x=>x.n===v)){nm.value=c.n;return}
-   Object.keys(days).forEach(k=>{const d=days[k];if((d.blocks||[]).some(b=>b.c===c.n))put(k,{wake:d.wake||"",blocks:d.blocks.map(b=>b.c===c.n?{...b,c:v}:b)},1)});c.n=v;saveCfg()};
+   Object.keys(days).forEach(k=>{const d=days[k];if((d.blocks||[]).some(b=>b.c===c.n))put(k,{wake:d.wake||"",blocks:d.blocks.map(b=>b.c===c.n?{...b,c:v}:b)},1)});(cfg.rec||[]).forEach(x=>{if(x.c===c.n)x.c=v});c.n=v;saveCfg()};
   const dl=el("button","","Kategoriyi sil");dl.onclick=()=>{const o=cfg.cats.splice(i,1)[0];saveCfg();undo(o.n+" kategorisi silindi",()=>{cfg.cats.splice(i,0,o);saveCfg()})};
   const ci=el("input");ci.type="color";ci.value=col(c.n);ci.setAttribute("aria-label",c.n+" rengi");ci.onchange=()=>{c.h=ci.value;saveCfg()};row.append(ci,nm,dl);cd.append(row);
   const gr=el("div","form"),gi=el("input");gi.type="number";gi.min="0";gi.step="0.5";gi.placeholder="Hedef";gi.value=c.g||"";gi.setAttribute("aria-label","Haftalık hedef (saat)");gi.onchange=()=>{const v=parseFloat(gi.value);c.g=v>0?v:0;saveCfg(1)};gr.append(el("span","mu","Haftalık hedef:"),gi,el("span","mu","saat"));cd.append(gr);
@@ -513,7 +534,7 @@ function cfgV(r){
   ar.append(ni,ab);cd.append(ar);r.append(cd)});
  const f=el("div","card form"),ni=el("input");ni.type="text";ni.placeholder="Yeni kategori (örn. Kitap)";
  const ab=el("button","pri","Kategori ekle");ab.onclick=()=>{const v=ni.value.trim();if(v&&!cfg.cats.some(x=>x.n===v)){cfg.cats.push({n:v,c:cfg.cats.length%PAL.length,s:[]});saveCfg()}};
- f.append(ni,ab);r.append(f);tplV(r);backupV(r)}
+ f.append(ni,ab);r.append(f);tplV(r);recV(r);backupV(r)}
 function exNames(){return[...new Set(Object.values(days).flatMap(d=>(d.ex||[]).map(e=>e.n)))]}
 function last(n,k){const ks=Object.keys(days).filter(x=>x<k&&(days[x].ex||[]).some(e=>e.n===n)).sort();if(!ks.length)return"";const q=ks[ks.length-1],a=fromKey(q),e=days[q].ex.find(e=>e.n===n);return "Son ("+a.getDate()+" "+MN[a.getMonth()].slice(0,3)+", tekrar×kg): "+e.sets.map(s=>s.r+"×"+s.w).join(", ")}
 function wo(ks){let n=0,s=0,v=0;ks.forEach(k=>(get(k).ex||[]).forEach(e=>{n++;e.sets.forEach(t=>{s++;v+=t.r*t.w})}));const w=el("div","mu");if(n)w.textContent="Antrenman: "+n+" hareket, "+s+" set, "+Math.round(v)+" kg hacim";return w}
