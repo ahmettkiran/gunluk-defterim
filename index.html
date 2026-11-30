@@ -218,6 +218,10 @@ input[type=color]{padding:2px;width:52px;height:44px;cursor:pointer}
 .qa button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
 .db{cursor:copy}
 .ghost{position:absolute;left:0;right:0;box-sizing:border-box;border:2px dashed var(--ac);border-radius:8px;pointer-events:none;background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.wakec{flex-wrap:wrap}
+.pair{display:flex;align-items:center;gap:8px}
+.wakec .wide{flex-basis:100%}
+.wakec summary{cursor:pointer;font-weight:600;color:var(--mu)}
 </style></head>
 <body><div id="app"></div>
 <script>
@@ -370,8 +374,8 @@ function timerV(r,pick){const c=el("div","card tmr");
   sv.onclick=()=>{const m=Math.max(1,Math.round((Date.now()-tmrS.t0)/60000)),dk=key(b0),dd=get(dk),nb={id:"T"+tmrS.t0.toString(36),c:tmrS.c,s:tmrS.s||"",m,n:"",t:st};tmrS=null;delete cfg.tmr;store.cfg(cfg);cur=fromKey(dk);view="day";put(dk,{wake:dd.wake||"",blocks:[...(dd.blocks||[]),nb]})};
   cn.onclick=()=>{if(!confirm("Kronometre iptal edilsin mi? Süre kaydedilmez."))return;tmrS=null;delete cfg.tmr;store.cfg(cfg);render()};
   bt.append(sv,cn);c.append(L,bt)}
- else{const bs=el("button","pri","▶ Kronometreyi başlat");c.append(el("div","mu","Yukarıda seçili kategoriyle süre tutar, bitirince blok otomatik eklenir."),bs);
-  bs.onclick=()=>{let[cn,sn]=pick();if(!cn||cn==="__new"){warn="Kronometre için yukarıdaki listeden bir kategori seç.";render();return}if(sn==="__new")sn="";warn="";tmrS={c:cn,s:sn,t0:Date.now()};cfg.tmr=tmrS;store.cfg(cfg);render()}}
+ else{const bs=el("button","tmr","▶ Kronometreyi başlat");bs.title="Yukarıdaki kategoriyle süre tutar, bitince blok olarak eklenir";
+  bs.onclick=()=>{let[cn,sn]=pick();if(!cn||cn==="__new"){warn="Kronometre için yukarıdaki listeden bir kategori seç.";render();return}if(sn==="__new")sn="";warn="";tmrS={c:cn,s:sn,t0:Date.now()};cfg.tmr=tmrS;store.cfg(cfg);render()};r.append(bs);return}
  r.append(c)}
 let wq=null,ut=null,want="",wlk=null,wlb=0,qs="";
 async function wl(){if(wlb)return;wlb=1;try{const need=!!tmrS||restEnd>Date.now();if(need&&!wlk&&navigator.wakeLock&&document.visibilityState==="visible"){wlk=await navigator.wakeLock.request("screen");wlk.addEventListener("release",()=>{wlk=null})}else if(!need&&wlk){const x=wlk;wlk=null;await x.release()}}catch(e){wlk=null}wlb=0}
@@ -383,9 +387,8 @@ function dlf(name,text){const b=new Blob([text],{type:"text/csv;charset=utf-8"})
 const dur=m=>m%60===0?m/60+" sa":m<60?m+" dk":Math.floor(m/60)+" sa "+(m%60)+" dk";
 function quickV(r,k,d,bl){const ks=Object.keys(days).sort().reverse().slice(0,30),m={};
  ks.forEach((x,i)=>(days[x].blocks||[]).forEach(b=>{if(!b.c||!(b.m>0)||!cfg.cats.some(y=>y.n===b.c))return;const id=b.c+"|"+(b.s||"")+"|"+b.m,e=m[id]||(m[id]={c:b.c,s:b.s||"",m:b.m,n:0,l:i});e.n++;e.l=Math.min(e.l,i)}));
- const top=Object.values(m).sort((a,b)=>b.n-a.n||a.l-b.l).slice(0,6);if(!top.length)return;
- const c=el("div","card");c.append(el("strong","","Hızlı ekle"),el("div","mu","Son günlerde en çok kullandıkların, dokununca bloğa eklenir."));
- const q=el("div","qa");top.forEach(e=>{const b=el("button","",e.c+(e.s?" / "+e.s:"")+" · "+dur(e.m));b.onclick=()=>put(k,{wake:d.wake||"",blocks:[...bl,{id:bid(),c:e.c,s:e.s,m:e.m,n:"",t:nextStart(d)}]});q.append(b)});c.append(q);r.append(c)}
+ const top=Object.values(m).sort((a,b)=>b.n-a.n||a.l-b.l).slice(0,4);if(!top.length)return;
+ const q=el("div","qa");top.forEach(e=>{const b=el("button","",e.c+(e.s?" / "+e.s:"")+" · "+dur(e.m));b.onclick=()=>put(k,{wake:d.wake||"",blocks:[...bl,{id:bid(),c:e.c,s:e.s,m:e.m,n:"",t:nextStart(d)}]});q.append(b)});r.append(q)}
 function recApplyV(r,k,d,bl){const wd=(fromKey(k).getDay()+6)%7,ids=new Set([...bl.map(b=>b.id),...(d.del||[])]),pd=(cfg.rec||[]).filter(x=>x.days.includes(wd)&&!ids.has("R"+x.id+"_"+k));if(!pd.length)return;
  const b=el("button","","🔁 Tekrar eden blokları ekle ("+pd.length+")");
  b.onclick=()=>{let st=pm(nextStart(d));const nb=pd.map(x=>{const t=x.t||hm(st);st=pm(t)+x.m;return{id:"R"+x.id+"_"+k,c:x.c,s:x.s||"",m:x.m,n:x.n||"",t}});put(k,{wake:d.wake||"",blocks:[...bl,...nb]})};r.append(b)}
@@ -464,12 +467,13 @@ function outV(r,k,d){
  c.append(g);r.append(c)}
 function dayV(r){
  const k=key(cur),d=get(k),bl=d.blocks||[];
- const w=el("div","card wakec");w.append(el("label","","☀️ Uyanış saati"));
- const wi=el("input");wi.type="time";wi.value=d.wake||"";wi.onchange=()=>put(k,{wake:wi.value,blocks:bl});w.append(wi);r.append(w);
- {const c=el("div","card"),bd=el("div","wakec"),bi=el("input");bd.append(el("label","","🌙 Yatış saati"));bi.type="time";bi.value=d.bed||"";bi.setAttribute("aria-label","Yatış saati");bi.onchange=()=>put(k,{wake:d.wake||"",blocks:bl,bed:bi.value});bd.append(bi);c.append(bd);
-  const pb=get(key(addD(cur,-1))).bed;if(pb&&d.wake){const m=(pm(d.wake)-pm(pb)+1440)%1440;if(m>=120&&m<=840)c.append(el("div","mu","Uyku: "+Math.floor(m/60)+" sa "+(m%60)+" dk (dün "+pb+" → "+d.wake+")"))}
-  const sc=(lab,f,vals)=>{const row=el("div","scale");row.append(el("span","",lab));vals.forEach((t,i)=>{const b=el("button",d[f]===i+1?"on":"",t);b.setAttribute("aria-label",lab+" "+(i+1)+" / 5");b.setAttribute("aria-pressed",String(d[f]===i+1));b.onclick=()=>put(k,{wake:d.wake||"",blocks:bl,[f]:d[f]===i+1?0:i+1});row.append(b)});c.append(row)};
-  sc("Ruh hali","mood",["😞","😕","😐","🙂","😄"]);sc("Enerji","energy",["1","2","3","4","5"]);r.append(c)}
+ {const w=el("div","card wakec"),p1=el("div","pair"),p2=el("div","pair"),wi=el("input"),bi=el("input");
+ p1.append(el("label","","☀️ Uyanış"));wi.type="time";wi.value=d.wake||"";wi.setAttribute("aria-label","Uyanış saati");wi.onchange=()=>put(k,{wake:wi.value,blocks:bl});p1.append(wi);
+ p2.append(el("label","","🌙 Yatış"));bi.type="time";bi.value=d.bed||"";bi.setAttribute("aria-label","Yatış saati");bi.onchange=()=>put(k,{wake:d.wake||"",blocks:bl,bed:bi.value});p2.append(bi);w.append(p1,p2);
+ const pb=get(key(addD(cur,-1))).bed;if(pb&&d.wake){const m=(pm(d.wake)-pm(pb)+1440)%1440;if(m>=120&&m<=840)w.append(el("div","mu wide","Uyku: "+dur(m)))}
+ const dt=el("details","wide"),sm=el("summary","","Ruh hali ve enerji"+(d.mood||d.energy?" · "+(d.mood?["😞","😕","😐","🙂","😄"][d.mood-1]:"–")+" · "+(d.energy||"–")+"/5":""));dt.open=!!(d.mood||d.energy);dt.append(sm);
+ const sc=(lab,f,vals)=>{const row=el("div","scale");row.append(el("span","",lab));vals.forEach((t,i)=>{const b=el("button",d[f]===i+1?"on":"",t);b.setAttribute("aria-label",lab+" "+(i+1)+" / 5");b.setAttribute("aria-pressed",String(d[f]===i+1));b.onclick=()=>put(k,{wake:d.wake||"",blocks:bl,[f]:d[f]===i+1?0:i+1});row.append(b)});dt.append(row)};
+ sc("Ruh hali","mood",["😞","😕","😐","🙂","😄"]);sc("Enerji","energy",["1","2","3","4","5"]);w.append(dt);r.append(w)}
  if(!bl.length){const pk=key(addD(cur,-1)),pd=get(pk),pb=pd.blocks||[];if(pb.length){const cb=el("button","","📋 Dünkü blokları kopyala ("+pb.length+")");cb.onclick=()=>put(k,{wake:d.wake||pd.wake||"",blocks:pb.map(b=>({...b,id:bid()}))});r.append(cb)}}
  recApplyV(r,k,d,bl);quickV(r,k,d,bl);
  const f=el("div","card form addb"),sel=el("select"),sub=el("select");cfg.cats.forEach(c=>sel.append(new Option(c.n,c.n)));sel.append(new Option("+ Yeni kategori…","__new"));if(cfg.cats.some(x=>x.n===lc))sel.value=lc;const nc=el("input"),ns=el("input");nc.type=ns.type="text";nc.placeholder="Yeni kategori adı";ns.placeholder="Yeni alt başlık adı";nc.hidden=ns.hidden=true;
@@ -740,6 +744,6 @@ async function init(){
  try{if(navigator.serviceWorker)navigator.serviceWorker.register("sw.js")}catch(e){}
  await restoreKey();
  try{const g=new URLSearchParams(location.search).get("go");if(g==="body")view="body";else if(g==="search"){view="month";want="sq"}else if(g==="timer"){view="day";want="tmr"}else if(g==="day")view="day"}catch(e){}
- am=!!code&&!pw;render();if(want){const t=want==="sq"?document.getElementById("sq"):document.querySelector(".card.tmr");if(t){t.scrollIntoView({block:"center"});if(want==="sq")t.focus()}want=""}if(code&&pw)pull()}
+ am=!!code&&!pw;render();if(want){const t=want==="sq"?document.getElementById("sq"):document.querySelector(".tmr");if(t){t.scrollIntoView({block:"center"});if(want==="sq")t.focus()}want=""}if(code&&pw)pull()}
 init();
 </script></body></html>
