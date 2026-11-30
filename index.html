@@ -328,11 +328,11 @@ function restRow(){const w=el("div","form xb"),q=el("span","mu");q.id="rst";w.ap
 function timerV(r,pick){const c=el("div","card tmr");
  if(tmrS){const nm=tmrS.c+(tmrS.s?" / "+tmrS.s:""),b0=new Date(tmrS.t0),st=hm(b0.getHours()*60+b0.getMinutes()),o=el("output","","00:00:00"),L=el("div"),bt=el("div","form"),sv=el("button","pri","Bitir ve kaydet"),cn=el("button","","İptal");
   o.id="tmr";L.append(el("div","mu","⏱ "+nm+" · başlangıç "+st),o);
-  sv.onclick=()=>{const m=Math.max(1,Math.round((Date.now()-tmrS.t0)/60000)),dk=key(b0),dd=get(dk),nb={id:bid(),c:tmrS.c,s:tmrS.s||"",m,n:"",t:st};tmrS=null;LS("gd::tmr",null);cur=fromKey(dk);view="day";put(dk,{wake:dd.wake||"",blocks:[...(dd.blocks||[]),nb]})};
-  cn.onclick=()=>{if(!confirm("Kronometre iptal edilsin mi? Süre kaydedilmez."))return;tmrS=null;LS("gd::tmr",null);render()};
+  sv.onclick=()=>{const m=Math.max(1,Math.round((Date.now()-tmrS.t0)/60000)),dk=key(b0),dd=get(dk),nb={id:"T"+tmrS.t0.toString(36),c:tmrS.c,s:tmrS.s||"",m,n:"",t:st};tmrS=null;delete cfg.tmr;store.cfg(cfg);cur=fromKey(dk);view="day";put(dk,{wake:dd.wake||"",blocks:[...(dd.blocks||[]),nb]})};
+  cn.onclick=()=>{if(!confirm("Kronometre iptal edilsin mi? Süre kaydedilmez."))return;tmrS=null;delete cfg.tmr;store.cfg(cfg);render()};
   bt.append(sv,cn);c.append(L,bt)}
  else{const bs=el("button","pri","▶ Kronometreyi başlat");c.append(el("div","mu","Yukarıda seçili kategoriyle süre tutar, bitirince blok otomatik eklenir."),bs);
-  bs.onclick=()=>{let[cn,sn]=pick();if(!cn||cn==="__new"){warn="Kronometre için yukarıdaki listeden bir kategori seç.";render();return}if(sn==="__new")sn="";warn="";tmrS={c:cn,s:sn,t0:Date.now()};LS("gd::tmr",JSON.stringify(tmrS));render()}}
+  bs.onclick=()=>{let[cn,sn]=pick();if(!cn||cn==="__new"){warn="Kronometre için yukarıdaki listeden bir kategori seç.";render();return}if(sn==="__new")sn="";warn="";tmrS={c:cn,s:sn,t0:Date.now()};cfg.tmr=tmrS;store.cfg(cfg);render()}}
  r.append(c)}
 const DN=["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"];
 const MN=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
@@ -544,11 +544,18 @@ async function flush(){if(!code||!pw)return;const p=pend,pc=pcfg;pend={};pcfg=fa
   setMsg("☁ eşitlendi ✓")}catch(e){Object.keys(p).forEach(k=>{pend[k]=pend[k]||p[k]});pcfg=pcfg||pc;setMsg(e&&e.code==="badpass"?BAD:"☁ bağlantı hatası")}}
 async function pull(){if(!code||!pw)return;setMsg("☁ çekiliyor…");
  try{await verify();const{fs,db}=await cloud(),ms=await fs.getDoc(fs.doc(db,"users",did())),md=ms.exists()?ms.data():{},mo=md.months||[];
-  if(md.cfg&&(md.cfg._u||0)>=(cfg._u||0)){cfg=await decJ(md.cfg);norm();applyTheme(getTh());if(!md.cfg.e)pcfg=true}else if(cfg._u)pcfg=true;
+  if(md.cfg&&(md.cfg._u||0)>=(cfg._u||0)){cfg=await decJ(md.cfg);norm();applyTheme(getTh());tmrS=cfg.tmr||null;if(!md.cfg.e)pcfg=true}else if(cfg._u)pcfg=true;
   for(const m of mo){seenM[m]=1;const s=await fs.getDoc(fs.doc(db,"users",did(m)));if(!s.exists())continue;const dd=s.data().days||{};
    for(const k of Object.keys(dd)){const l=days[k],x=dd[k];if(l&&x.e&&(x._u||0)===(l._u||0))continue;const r=fixD(await decJ(x));if(!l)days[k]=r;else if(jsn(l)===jsn(r))l._u=r._u||l._u;else{const m=mergeDay(l,r);if(jsn(m)!==jsn(r)){m._u=Date.now();pend[k]=m}else m._u=r._u;days[k]=m}if(!x.e)pend[k]=days[k]}}
   Object.keys(days).forEach(k=>{if(!mo.includes(mk(k)))pend[k]=days[k]});
-  persist();render();if(Object.keys(pend).length||pcfg)await flush();else setMsg("☁ eşitlendi ✓")}catch(e){setMsg(e&&e.code==="badpass"?BAD:"☁ bağlantı hatası")}}
+  persist();render();watchCfg();if(Object.keys(pend).length||pcfg)await flush();else setMsg("☁ eşitlendi ✓")}catch(e){setMsg(e&&e.code==="badpass"?BAD:"☁ bağlantı hatası")}}
+let wch=null,lastPull=0;
+async function watchCfg(){if(wch||!code||!pw)return;
+ try{const{fs,db}=await cloud();
+  wch=fs.onSnapshot(fs.doc(db,"users",did()),async sn=>{try{if(sn.metadata.hasPendingWrites||!sn.exists())return;const x=sn.data().cfg;if(!x||(x._u||0)<=(cfg._u||0))return;
+    const n=await decJ(x);if(!n||!n.cats)return;cfg=n;norm();applyTheme(getTh());tmrS=cfg.tmr||null;persist();
+    const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}catch(e){}},()=>{wch=null})}
+ catch(e){wch=null}}
 function shrink(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{let s=Math.min(1,2400/Math.max(i.width,i.height)),q=.88,o;const c=document.createElement("canvas");for(;;){c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);o=c.toDataURL("image/jpeg",q);if(o.length<3100000||s<.3)break;s*=.88;q=Math.max(.72,q-.03)}URL.revokeObjectURL(u);ok(o)};i.onerror=()=>no({code:"unsupported_type"});i.src=u})}
 const CH=780000,imgk=(id,i)=>"img_"+id+(i?"_"+i:"");
 async function putImg(id,u){const{fs,db}=await cloud(),e=await enc(ub64(u.slice(u.indexOf(",")+1))),parts=[];for(let p=0;p<e.length;p+=CH)parts.push(e.slice(p,p+CH));
@@ -569,7 +576,7 @@ async function signOut(){
  clearTimeout(tm);
  if(pw&&(Object.keys(pend).length||pcfg)){setMsg("☁ eşitleniyor…");await flush();
   if((Object.keys(pend).length||pcfg)&&!confirm("Son değişiklikler buluta gönderilemedi. Yine de çıkış yapılırsa bunlar kaybolur. Çıkış yapılsın mı?"))return}
- code="";pw="";pend={};pcfg=false;imgc={};seenM={};mig={};syncMsg="";am=false;warn="";resetKey();
+ if(wch){try{wch()}catch(e){}wch=null}code="";pw="";pend={};pcfg=false;imgc={};seenM={};mig={};syncMsg="";am=false;warn="";resetKey();
  ["gd::code","gd::pass","gd::days","gd::cfg","gd::theme","gd::tv","gd::tmr"].forEach(k=>LS(k,null));SS("gd::pass",null);tmrS=null;
  days={};cfg=JSON.parse(CFG0);norm();applyTheme(getTh());render()}
 document.addEventListener("click",e=>{if(am&&!e.target.closest(".acct")){am=false;const m=$(".acm");if(m)m.hidden=true}});
@@ -600,8 +607,9 @@ function syncUI(top){const w=el("div","acct"),m=el("div","acm"),inp=(ph,t)=>{con
 async function init(){
   try{days=JSON.parse(LS("gd::days")||"{}")}catch(e){days={}}
  try{const c=JSON.parse(LS("gd::cfg"));if(c&&c.cats){cfg=c;norm()}}catch(e){}
- Object.values(days).forEach(fixD);try{tmrS=JSON.parse(LS("gd::tmr")||"null")}catch(e){tmrS=null}applyTheme(getTh());
+ Object.values(days).forEach(fixD);try{tmrS=cfg.tmr||JSON.parse(LS("gd::tmr")||"null");if(tmrS&&!cfg.tmr)cfg.tmr=tmrS;LS("gd::tmr",null)}catch(e){tmrS=null}applyTheme(getTh());
  store={save:(k,o)=>{persist();pend[k]=o;queue()},cfg:o=>{o._u=Date.now();persist();pcfg=true;queue()}};
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&code&&pw&&Date.now()-lastPull>60000){lastPull=Date.now();pull()}});
  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();inst=()=>e.prompt();render()});
  try{if(navigator.serviceWorker)navigator.serviceWorker.register("sw.js")}catch(e){}
  am=!!code&&!pw;render();if(code&&pw)pull()}
