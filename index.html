@@ -88,17 +88,15 @@ textarea{width:100%;min-height:96px;resize:vertical;padding:12px;margin-bottom:1
 /* blok ekleme formu */
 .addb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .addb>*{min-width:0;width:100%}
-.addb>input[type=text]{flex:none}
-.addb>input[type=number]{width:100%}
-.addb>:nth-child(2),.addb>:nth-child(4),.addb>:nth-child(7),.addb>:nth-child(8){grid-column:1/-1}
+.addb>strong,.addb>.trg,.addb>input[type=text],.addb>button{grid-column:1/-1}
 @media (min-width:760px){
- .addb{grid-template-columns:1.1fr 1.4fr 150px 100px 1.6fr auto;align-items:center}
+ .addb{grid-template-columns:minmax(110px,1fr) minmax(130px,1.2fr) auto minmax(130px,1.4fr) auto auto;align-items:end}
  .nav{max-width:560px}
- .addb>:nth-child(7),.addb>:nth-child(8){grid-column:auto}
- .addb>:nth-child(8){width:auto;padding:0 22px}
- .addb>:nth-child(2),.addb>:nth-child(4){grid-column:1/-1}
- .addb>:nth-child(5){order:3}.addb>:nth-child(6){order:4}.addb>:nth-child(7){order:5}.addb>:nth-child(8){order:6}
- .addb>:nth-child(1){order:1}.addb>:nth-child(3){order:2}
+ .addb>strong,.addb>.nw{grid-column:1/-1}
+ .addb>.trg{grid-column:auto;width:auto;flex-wrap:nowrap}
+ .addb>input[type=text]{grid-column:auto}
+ .addb>button{grid-column:auto;width:auto;padding:0 22px}
+ .addb>.trg .dl{flex-basis:auto;align-self:center;white-space:nowrap}
 }
 
 /* zaman blokları */
@@ -226,6 +224,7 @@ input[type=color]{padding:2px;width:52px;height:44px;cursor:pointer}
 .trg{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;width:100%}
 .tm{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mu);font-weight:600}
 .trg .dl{flex-basis:100%;font-size:13px}
+.qa+.form{margin-top:12px}
 input[type=time]{min-width:120px}
 </style></head>
 <body><div id="app"></div>
@@ -487,7 +486,7 @@ function dayV(r){
  sc("Ruh hali","mood",["😞","😕","😐","🙂","😄"]);sc("Enerji","energy",["1","2","3","4","5"]);w.append(dt);r.append(w)}
  if(!bl.length){const pk=key(addD(cur,-1)),pd=get(pk),pb=pd.blocks||[];if(pb.length){const cb=el("button","","📋 Dünkü blokları kopyala ("+pb.length+")");cb.onclick=()=>put(k,{wake:d.wake||pd.wake||"",blocks:pb.map(b=>({...b,id:bid()}))});r.append(cb)}}
  recApplyV(r,k,d,bl);quickV(r,k,d,bl);
- const f=el("div","card form addb"),sel=el("select"),sub=el("select");cfg.cats.forEach(c=>sel.append(new Option(c.n,c.n)));sel.append(new Option("+ Yeni kategori…","__new"));if(cfg.cats.some(x=>x.n===lc))sel.value=lc;const nc=el("input"),ns=el("input");nc.type=ns.type="text";nc.placeholder="Yeni kategori adı";ns.placeholder="Yeni alt başlık adı";nc.hidden=ns.hidden=true;
+ const f=el("div","card form addb"),sel=el("select"),sub=el("select");cfg.cats.forEach(c=>sel.append(new Option(c.n,c.n)));sel.append(new Option("+ Yeni kategori…","__new"));if(cfg.cats.some(x=>x.n===lc))sel.value=lc;const nc=el("input"),ns=el("input");nc.type=ns.type="text";nc.className=ns.className="nw";nc.placeholder="Yeni kategori adı";ns.placeholder="Yeni alt başlık adı";nc.hidden=ns.hidden=true;
  const fill=()=>{sub.textContent="";const c=cfg.cats.find(x=>x.n===sel.value);sub.append(new Option("Alt başlık yok",""));(c?c.s:[]).forEach(s=>sub.append(new Option(s,s)));sub.append(new Option("+ Yeni alt başlık…","__new"));nc.hidden=sel.value!=="__new";ns.hidden=true};sel.onchange=()=>{lc=sel.value;ls="";fill();if(!nc.hidden)nc.focus()};sub.onchange=()=>{ls=sub.value==="__new"?"":sub.value;ns.hidden=sub.value!=="__new";if(!ns.hidden)ns.focus()};fill();if([...sub.options].some(o=>o.value===ls))sub.value=ls;
  const tr=trange(nextStart(d),60),st=tr.st;
  const nt=el("input");nt.type="text";nt.placeholder="Not (isteğe bağlı)";
