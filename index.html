@@ -381,7 +381,7 @@ function timerV(r,pick){const c=el("div","card tmr");
  else{const bs=el("button","tmr","▶ Kronometreyi başlat");bs.title="Yukarıdaki kategoriyle süre tutar, bitince blok olarak eklenir";
   bs.onclick=()=>{let[cn,sn]=pick();if(!cn||cn==="__new"){warn="Kronometre için yukarıdaki listeden bir kategori seç.";render();return}if(sn==="__new")sn="";warn="";tmrS={c:cn,s:sn,t0:Date.now()};cfg.tmr=tmrS;store.cfg(cfg);render()};r.append(bs);return}
  r.append(c)}
-let wq=null,ut=null,want="",wlk=null,wlb=0,qs="";
+let fdirty=false,bdr={},wq=null,ut=null,want="",wlk=null,wlb=0,qs="";
 async function wl(){if(wlb)return;wlb=1;try{const need=!!tmrS||restEnd>Date.now();if(need&&!wlk&&navigator.wakeLock&&document.visibilityState==="visible"){wlk=await navigator.wakeLock.request("screen");wlk.addEventListener("release",()=>{wlk=null})}else if(!need&&wlk){const x=wlk;wlk=null;await x.release()}}catch(e){wlk=null}wlb=0}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wl()});
 const tx=v=>{v=v==null?"":String(v);return /^[=+\-@]/.test(v)?"'"+v:v};
@@ -422,6 +422,8 @@ function weekAddV(r,ks){if(!wq||!ks.includes(wq.k))return;const k=wq.k,d=get(k),
  sel.setAttribute("aria-label","Kategori");sub.setAttribute("aria-label","Alt başlık");nt.type="text";nt.placeholder="Not (isteğe bağlı)";
  ad.onclick=()=>{const m=tr.mins();if(!(m>0)){tr.et.focus();return}const t=st.value||wq.t;lc=sel.value;ls=sub.value;wq=null;put(k,{wake:d.wake||"",blocks:[...bl,{id:bid(),c:sel.value,s:sub.value,m,n:nt.value.trim(),t}]})};
  cn.onclick=()=>{wq=null;render()};f.append(sel,sub,tr.box,nt,ad,cn);r.append(f)}
+document.addEventListener("input",()=>{fdirty=true},true);
+function arender(){if(fdirty)return;render()}
 function searchV(r){const c=el("div","card"),i=el("input"),o=el("div");i.type="search";i.id="sq";i.placeholder="Notlarda, bloklarda, hareketlerde ara";i.value=qs;i.setAttribute("aria-label","Ara");
  const go=()=>{qs=i.value;o.textContent="";const q=qs.trim().toLocaleLowerCase("tr");if(q.length<2)return;const hits=[];
   Object.keys(days).sort().reverse().forEach(k=>{const d=days[k],f=[];if(d.note)f.push(["Not",d.note]);(d.blocks||[]).forEach(b=>f.push(["Blok",b.c+(b.s?" / "+b.s:"")+(b.n?": "+b.n:"")]));(d.ex||[]).forEach(e=>f.push(["Antrenman",e.n]));f.forEach(([w,t])=>{if(t&&String(t).toLocaleLowerCase("tr").includes(q))hits.push([k,w,String(t)])})});
@@ -627,11 +629,14 @@ function bodyV(r){
  const w=inp("Kilo (kg)"),bf=inp("Yağ %"),mm=inp("Kas (kg)");g.append(di,w,bf,mm);f.append(g);
  const sg={},tb=el("table"),h=el("tr");["Bölge","Yağ %","Kas (kg)"].forEach(x=>h.append(el("th","",x)));tb.append(h);
  SEG.forEach(([n,id])=>{const tr=el("tr"),a=inp("%"),b=inp("kg"),t1=el("td"),t2=el("td");sg[id]=[a,b];t1.append(a);t2.append(b);tr.append(el("td","",n),t1,t2);tb.append(tr)});
+ const dk=(i,key)=>{if(bdr[key]!=null)i.value=bdr[key];i.addEventListener("input",()=>{bdr[key]=i.value})};
+ dk(di,"d");dk(w,"w");dk(bf,"f");dk(mm,"m");SEG.forEach(([_,id])=>{dk(sg[id][0],id+"f");dk(sg[id][1],id+"m")});
  const sc=el("div","scroll");sc.append(tb);f.append(sc);
  const ab=el("button","pri","Ölçümü kaydet"),nv=x=>x.value===""?null:+x.value;
- ab.onclick=()=>{const m={d:di.value,w:nv(w),f:nv(bf),m:nv(mm),s:{}};let any=m.w!=null||m.f!=null||m.m!=null;SEG.forEach(([_,id])=>{const q={f:nv(sg[id][0]),m:nv(sg[id][1])};m.s[id]=q;if(q.f!=null||q.m!=null)any=true});if(!m.d||!any)return;cfg.meas=cfg.meas.filter(x=>x.d!==m.d).concat(m).sort((a,b)=>a.d<b.d?-1:1);saveCfg()};
+ ab.onclick=()=>{const m={d:di.value,w:nv(w),f:nv(bf),m:nv(mm),s:{}};let any=m.w!=null||m.f!=null||m.m!=null;SEG.forEach(([_,id])=>{const q={f:nv(sg[id][0]),m:nv(sg[id][1])};m.s[id]=q;if(q.f!=null||q.m!=null)any=true});if(!m.d||!any)return;cfg.meas=cfg.meas.filter(x=>x.d!==m.d).concat(m).sort((a,b)=>a.d<b.d?-1:1);bdr={};saveCfg()};
  f.append(ab);r.append(f)}
 function render(){
+ fdirty=false;
  if(view!=="day"||!eid.startsWith(key(cur)+":"))eid="";
  const r=$("#app");r.textContent="";
  const top=el("div","top"),br=el("div","brand"),lg=el("img"),tx=el("div");lg.src="icon-192.png";lg.alt="";tx.append(el("h1","","Günlük Defterim"),el("p","",new Date().toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long"})));br.append(lg,tx);top.append(br);syncUI(top);r.append(top);if(inst){const ib=el("button","","Uygulama olarak yükle");ib.onclick=()=>Promise.resolve(inst()).then(()=>{inst=null;render()},()=>{});r.append(ib)}
@@ -688,13 +693,13 @@ async function pull(){if(!code||!pw)return;setMsg("☁ çekiliyor…");
   for(const m of mo){seenM[m]=1;const s=await fs.getDoc(fs.doc(db,"users",did(m)));if(!s.exists())continue;const dd=s.data().days||{};
    for(const k of Object.keys(dd)){const l=days[k],x=dd[k];if(l&&x.e&&(x._u||0)===(l._u||0))continue;const r=fixD(await decJ(x));if(!l)days[k]=r;else if(jsn(l)===jsn(r))l._u=r._u||l._u;else{const m=mergeDay(l,r);if(jsn(m)!==jsn(r)){m._u=Date.now();pend[k]=m}else m._u=r._u;days[k]=m}if(!x.e)pend[k]=days[k]}}
   Object.keys(days).forEach(k=>{if(!mo.includes(mk(k)))pend[k]=days[k]});
-  persist();render();watchCfg();if(Object.keys(pend).length||pcfg)await flush();else setMsg("☁ eşitlendi ✓")}catch(e){setMsg(e&&e.code==="badpass"?BAD:"☁ bağlantı hatası")}}
+  persist();arender();watchCfg();if(Object.keys(pend).length||pcfg)await flush();else setMsg("☁ eşitlendi ✓")}catch(e){setMsg(e&&e.code==="badpass"?BAD:"☁ bağlantı hatası")}}
 let wch=null,lastPull=0;
 async function watchCfg(){if(wch||!code||!pw)return;
  try{const{fs,db}=await cloud();
   wch=fs.onSnapshot(fs.doc(db,"users",did()),async sn=>{try{if(sn.metadata.hasPendingWrites||!sn.exists())return;const x=sn.data().cfg;if(!x||(x._u||0)<=(cfg._u||0))return;
     const n=await decJ(x);if(!n||!n.cats)return;cfg=n;norm();applyTheme(getTh());tmrS=cfg.tmr||null;persist();
-    const a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}catch(e){}},()=>{wch=null})}
+    const a=document.activeElement;if(!fdirty&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render()}catch(e){}},()=>{wch=null})}
  catch(e){wch=null}}
 function shrink(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{let s=Math.min(1,2400/Math.max(i.width,i.height)),q=.88,o;const c=document.createElement("canvas");for(;;){c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);o=c.toDataURL("image/jpeg",q);if(o.length<3100000||s<.3)break;s*=.88;q=Math.max(.72,q-.03)}URL.revokeObjectURL(u);ok(o)};i.onerror=()=>no({code:"unsupported_type"});i.src=u})}
 const CH=780000,imgk=(id,i)=>"img_"+id+(i?"_"+i:"");
