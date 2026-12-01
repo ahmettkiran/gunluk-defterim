@@ -228,8 +228,8 @@ input[type=color]{padding:2px;width:52px;height:44px;cursor:pointer}
 const PAL=["#2563eb","#16a34a","#7c3aed","#db2777","#d97706","#64748b","#0891b2","#dc2626"];
 let cfg={cats:[{n:"3D",c:0,s:["Grup projesi","Eğitim (YouTube/Udemy)","Kişisel proje"]},{n:"Spor",c:1,s:[]},{n:"İngilizce",c:2,s:["Murphy","Vocab","Okuma","İzleme/dinleme"]},{n:"Hang out",c:3,s:[]},{n:"Yemek",c:4,s:[]},{n:"Diğer",c:5,s:[]}]};
 const col=n=>{const c=cfg.cats.find(x=>x.n===n);return c?(/^#[0-9a-f]{6}$/i.test(c.h)?c.h:PAL[c.c%PAL.length]):PAL[5]};
-const TPL={"İtiş":[{n:"Patlayıcı şınav",s:3,r:5},{n:"Dumbbell bench press",s:4,r:8},{n:"Tek kol dumbbell omuz press",s:3,r:8},{n:"Incline dumbbell press",s:3,r:10},{n:"Lateral raise",s:3,r:12},{n:"Triceps pushdown",s:3,r:12}],"Çekiş":[{n:"Medicine ball slam",s:3,r:8},{n:"Barfiks",s:4,r:6},{n:"Tek kol dumbbell row",s:3,r:10},{n:"Barbell row",s:3,r:8},{n:"Face pull",s:3,r:15},{n:"Dumbbell curl",s:3,r:10},{n:"Hammer curl",s:2,r:10}],"Bacak":[{n:"Box jump",s:4,r:5},{n:"Squat",s:4,r:6},{n:"Bulgarian split squat",s:3,r:8},{n:"Romanian deadlift",s:3,r:8},{n:"Leg curl",s:3,r:10},{n:"Tek bacak calf raise",s:3,r:12}]};
-const norm=()=>{cfg.tpl=cfg.tpl||JSON.parse(JSON.stringify(TPL));cfg.meas=cfg.meas||[];cfg.rec=(Array.isArray(cfg.rec)?cfg.rec:[]).filter(x=>x&&Array.isArray(x.days)&&x.m>0&&typeof x.c==="string");cfg.themes=cfg.themes||[]};norm();
+const TPL={"İtiş":[{n:"Bench press",s:4,r:8,g:"6-8"},{n:"Incline dumbbell press",s:3,r:10,g:"8-10"},{n:"Chest fly",s:3,r:15,g:"12-15"},{n:"Shoulder press",s:3,r:10,g:"6-10"},{n:"Lateral raise",s:3,r:15,g:"12-15"},{n:"Triceps pushdown",s:3,r:12,g:"10-12"},{n:"Overhead triceps",s:3,r:12,g:"10-12"}],"Çekiş":[{n:"Lat pulldown",s:4,r:10,g:"8-10"},{n:"Seated row",s:3,r:12,g:"8-12"},{n:"Chest supported row",s:3,r:12,g:"10-12"},{n:"Face pull",s:3,r:15,g:"12-15"},{n:"Rear delt fly",s:3,r:15,g:"12-15"},{n:"Barbell curl",s:3,r:10,g:"8-10"},{n:"Hammer curl",s:3,r:12,g:"10-12"}],"Bacak":[{n:"Squat",s:4,r:8,g:"5-8"},{n:"Romanian deadlift",s:3,r:10,g:"6-10"},{n:"Box jump",s:4,r:5},{n:"Jump squat",s:3,r:6},{n:"Leg press",s:3,r:10},{n:"Leg curl",s:3,r:12},{n:"Calf raise",s:4,r:20,g:"12-20"}]};
+const norm=()=>{cfg.tpl=cfg.tpl||JSON.parse(JSON.stringify(TPL));if((cfg.tplv||0)<2){["İtiş","Çekiş","Bacak"].forEach(t=>{cfg.tpl[t]=JSON.parse(JSON.stringify(TPL[t]))});cfg.tplv=2};cfg.meas=cfg.meas||[];cfg.rec=(Array.isArray(cfg.rec)?cfg.rec:[]).filter(x=>x&&Array.isArray(x.days)&&x.m>0&&typeof x.c==="string");cfg.themes=cfg.themes||[]};norm();
 let tmrS=null,ti=null,restEnd=0,eid="",bm="w",xn="",xm="w";
 const THEMES=[["siyah","Siyah","#000000","#e5e5e5","#1c1c1c"],["beyaz","Beyaz","#ffffff","#18181b","#18181b"],["lacivert","Lacivert","#0a1226","#60a5fa","#0f2a6b"],["pembe","Pembe","#fdf2f8","#db2777","#be185d"],["turuncu","Turuncu","#fff7ed","#f97316","#c2410c"],["sari","Sarı","#fefce8","#eab308","#facc15"],["mor","Mor","#f5f3ff","#7c3aed","#6d28d9"],["kirmizi","Kırmızı","#fef2f2","#dc2626","#b91c1c"]];
 const DARKS=["siyah","lacivert"];
@@ -561,7 +561,7 @@ function wo(ks){let n=0,s=0,v=0;ks.forEach(k=>(get(k).ex||[]).forEach(e=>{n++;e.
 function exV(r,k,d){
  const ex=d.ex||[],c=el("div","card"),save=q=>put(k,{ex},q);c.append(el("strong","","Antrenman"+(d.tp?" · "+d.tp:"")));const tb=el("div","form");Object.keys(cfg.tpl).forEach(t=>{const b=el("button",d.tp===t?"pri":"",t+" günü");b.onclick=()=>{cfg.tpl[t].forEach(e=>{if(!ex.some(x=>x.n===e.n)){const w=lastW(e.n,k);ex.push({n:e.n,sets:Array.from({length:e.s},()=>({r:e.r,w}))})}});put(k,{ex,tp:t})};tb.append(b)});c.append(tb);if(ex.length)c.append(restRow());if(!ex.length)c.append(el("p","mu","Bir gün seç, hareketler ve en son kullandığın ağırlıklar otomatik gelsin."));
  ex.forEach((e,i)=>{
-  const bx=el("div","xb"),hd=el("div","form srow");hd.append(el("b","",e.n));
+  const bx=el("div","xb"),hd=el("div","form srow");hd.append(el("b","",e.n));{const tp=(cfg.tpl[d.tp]||[]).find(x=>x.n===e.n);if(tp)hd.append(el("span","mu","Hedef "+tp.s+"×"+(tp.g||tp.r)))}
   const l=last(e.n,k);if(l)hd.append(el("span","mu",l));const be=bestE(e);if(be>0)hd.append(el("span","mu","Tahmini 1RM: "+fx(be)+" kg"));
   const rm=el("button","x","×");rm.setAttribute("aria-label",e.n+" hareketini sil");rm.onclick=()=>{const o=ex.splice(i,1)[0];save();undo(e.n+" silindi",()=>{ex.splice(i,0,o);save()})};hd.append(rm);bx.append(hd);
   e.sets.forEach((s,j)=>{const row=el("div","form srow"),r1=el("input"),w1=el("input"),dx=el("button","x","×");
@@ -584,7 +584,7 @@ function tplV(r){
  r.append(el("h2","","Antrenman programları"));
  Object.keys(cfg.tpl).forEach(t=>{
   const c=el("div","card");c.append(el("strong","",t+" günü"));
-  cfg.tpl[t].forEach((e,i)=>{const row=el("div","form srow"),x=el("button","x","×");x.setAttribute("aria-label",e.n+" hareketini sil");x.onclick=()=>{cfg.tpl[t].splice(i,1);saveCfg()};row.append(el("span","",e.n),el("span","mu",e.s+" set × "+e.r+" tekrar"),x);c.append(row)});
+  cfg.tpl[t].forEach((e,i)=>{const row=el("div","form srow"),x=el("button","x","×");x.setAttribute("aria-label",e.n+" hareketini sil");x.onclick=()=>{cfg.tpl[t].splice(i,1);saveCfg()};row.append(el("span","",e.n),el("span","mu",e.s+" set × "+(e.g||e.r)+" tekrar"),x);c.append(row)});
   const f=el("div","form"),n=el("input"),s=el("input"),rp=el("input"),b=el("button","","Hareket ekle");
   n.type="text";n.placeholder="Hareket adı";s.type=rp.type="number";s.placeholder="Set";rp.placeholder="Tekrar";s.value=3;rp.value=10;
   b.onclick=()=>{const v=n.value.trim();if(v){cfg.tpl[t].push({n:v,s:+s.value||3,r:+rp.value||10});saveCfg()}};
