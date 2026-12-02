@@ -226,6 +226,18 @@ input[type=color]{padding:2px;width:52px;height:44px;cursor:pointer}
 .trg .dl{flex-basis:100%;font-size:13px}
 .qa+.form{margin-top:12px}
 input[type=time]{min-width:120px}
+.seg{display:flex;gap:4px;padding:4px;background:var(--cd);border:1px solid var(--bd);border-radius:14px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;box-shadow:none;min-height:40px;font-weight:600}
+.seg button.on{background:var(--ac);color:var(--on)}
+.big{font-size:30px;font-weight:700;line-height:1.15;margin:2px 0 8px}
+.sumh{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.rk{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--bd)}
+.rk:first-of-type{border-top:0}
+.rki{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
+.rb{display:flex;align-items:center;gap:10px}
+.rbar{height:6px;border-radius:3px;min-width:4px}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lh button{border:0;background:none;box-shadow:none;color:var(--ac);font-weight:700;padding:4px 0;min-height:0}
 </style></head>
 <body><div id="app"></div>
 <script>
@@ -424,6 +436,42 @@ function weekAddV(r,ks){if(!wq||!ks.includes(wq.k))return;const k=wq.k,d=get(k),
  cn.onclick=()=>{wq=null;render()};f.append(sel,sub,tr.box,nt,ad,cn);r.append(f)}
 document.addEventListener("input",()=>{fdirty=true},true);
 function arender(){if(fdirty)return;render()}
+let wmode="grid",wsel="",wcat=0;
+function wseg(r){const s=el("div","seg");[["grid","Zaman çizelgesi"],["ozet","Özet"]].forEach(([m,t])=>{const b=el("button",wmode===m?"on":"",t);b.setAttribute("aria-pressed",String(wmode===m));b.onclick=()=>{wmode=m;render()};s.append(b)});r.append(s)}
+function hourly(k){const h=[...Array(24)].map(()=>({}));sched(get(k)).forEach(b=>{let c=b.a;while(c<b.z){const hh=Math.floor(c/60),e=Math.min(b.z,(hh+1)*60),o=h[hh%24];o[b.c]=(o[b.c]||0)+(e-c);c=e}});return h}
+function ozetV(r,ks){
+ const E=x=>String(x).replace(/[&<>"]/g,""),cn=[...new Set([...cfg.cats.map(c=>c.n),...ks.flatMap(k=>(get(k).blocks||[]).map(b=>b.c))])];
+ const T=ks.map(k=>tot([k])),D=T.map(t=>Object.values(t).reduce((a,b)=>a+b,0)),n=D.filter(x=>x>0).length,total=D.reduce((a,b)=>a+b,0),avg=n?total/n:0;
+ const pt=ks.reduce((a,k)=>a+sum(get(key(addD(fromKey(k),-7)))),0),tk=key(new Date());
+ if(!wsel||!ks.includes(wsel))wsel=(ks.includes(tk)&&sum(get(tk))>0)?tk:(ks.filter(k=>k<=tk).reverse().find(k=>sum(get(k))>0)||ks.slice().reverse().find(k=>sum(get(k))>0)||(ks.includes(tk)?tk:ks[0]));
+ const c=el("div","card"),hd=el("div","sumh"),lf=el("div");lf.append(el("div","mu","Günlük ortalama"),el("div","big",n?dur(Math.round(avg)):"—"));hd.append(lf);
+ hd.append(el("div","mu",pt?(total>=pt?"▲":"▼")+" Geçen haftadan %"+Math.round(Math.abs(total-pt)/pt*100):"Geçen hafta kayıt yok"));c.append(hd);
+ const W=360,Hh=190,P={l:6,r:44,t:10,b:24},mx=Math.max(4,Math.ceil(Math.max(0,...D)/60/2)*2),bw=(W-P.l-P.r)/7,Y=h=>P.t+(1-h/mx)*(Hh-P.t-P.b);let g="";
+ [0,mx/2,mx].forEach(h=>{g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+Y(h)+'" y2="'+Y(h)+'" stroke="var(--bd)"/><text x="'+(W-P.r+6)+'" y="'+(Y(h)+4)+'" font-size="11" fill="var(--mu)">'+(h?h+" sa":"0")+'</text>'});
+ ks.forEach((k,i)=>{let y=Y(0);const x=P.l+i*bw+bw*.2,on=k===wsel;cn.forEach(nm=>{const m=T[i][nm]||0;if(!m)return;const h=m/60/mx*(Hh-P.t-P.b);y-=h;g+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+(bw*.6).toFixed(1)+'" height="'+Math.max(h,1).toFixed(1)+'" rx="3" fill="'+col(nm)+'" opacity="'+(on?1:.5)+'"><title>'+E(nm)+": "+fmtH(m)+'</title></rect>'});
+  g+='<text x="'+(x+bw*.3).toFixed(1)+'" y="'+(Hh-7)+'" text-anchor="middle" font-size="12" font-weight="'+(on?800:500)+'" fill="'+(on?"var(--fg)":"var(--mu)")+'">'+DN[i][0]+'</text>';
+  g+='<rect class="hit" x="'+(P.l+i*bw).toFixed(1)+'" y="'+P.t+'" width="'+bw.toFixed(1)+'" height="'+(Hh-P.t-P.b+14)+'" fill="transparent" tabindex="0" role="button" aria-label="'+DN[i]+" "+fromKey(k).getDate()+": "+(D[i]?dur(D[i]):"kayıt yok")+'"/>'});
+ if(n)g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+Y(avg/60)+'" y2="'+Y(avg/60)+'" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="4 4"/><text x="'+(W-P.r+6)+'" y="'+(Y(avg/60)+4)+'" font-size="11" font-weight="700" fill="#22c55e">ort</text>';
+ const d=el("div");d.innerHTML='<svg class="chart" viewBox="0 0 '+W+" "+Hh+'" role="group" aria-label="Günlere göre süre">'+g+'</svg>';
+ d.querySelectorAll(".hit").forEach((h,i)=>{const go=()=>{wsel=ks[i];render()};h.onclick=go;h.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}};h.style.cursor="pointer";h.style.outline="none"});
+ c.append(d);r.append(c);
+ // selected day
+ const k=wsel,i0=ks.indexOf(k),dm=D[i0],dt=fromKey(k),c2=el("div","card");
+ c2.append(el("div","mu",dt.getDate()+" "+MN[dt.getMonth()]+" "+["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"][dt.getDay()]),el("div","big",dm?dur(dm):"Kayıt yok"));
+ if(dm){const H2=hourly(k),W2=360,h2=160,Q={l:6,r:44,t:10,b:22},b2=(W2-Q.l-Q.r)/24,Y2=m=>Q.t+(1-m/60)*(h2-Q.t-Q.b);let g2="";
+  [0,30,60].forEach(m=>{g2+='<line x1="'+Q.l+'" x2="'+(W2-Q.r)+'" y1="'+Y2(m)+'" y2="'+Y2(m)+'" stroke="var(--bd)"/><text x="'+(W2-Q.r+6)+'" y="'+(Y2(m)+4)+'" font-size="11" fill="var(--mu)">'+(m?m+" dk":"0")+'</text>'});
+  [0,6,12,18].forEach(h=>{const x=Q.l+h*b2;g2+='<line x1="'+x+'" x2="'+x+'" y1="'+Q.t+'" y2="'+(h2-Q.b)+'" stroke="var(--bd)" stroke-dasharray="2 3"/><text x="'+(x+2)+'" y="'+(h2-6)+'" font-size="11" fill="var(--mu)">'+String(h).padStart(2,"0")+'</text>'});
+  H2.forEach((o,h)=>{let y=Y2(0);cn.forEach(nm=>{const m=o[nm]||0;if(!m)return;const bh=m/60*(h2-Q.t-Q.b);y-=bh;g2+='<rect x="'+(Q.l+h*b2+b2*.15).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+(b2*.7).toFixed(1)+'" height="'+Math.max(bh,1).toFixed(1)+'" rx="2" fill="'+col(nm)+'"><title>'+String(h).padStart(2,"0")+":00 "+E(nm)+": "+m+' dk</title></rect>'})});
+  const d2=el("div");d2.innerHTML='<svg class="chart" viewBox="0 0 '+W2+" "+h2+'" role="img" aria-label="Saate göre dağılım">'+g2+'</svg>';c2.append(d2,chips(tot([k])))}
+ r.append(c2);
+ // ranked list
+ const L=tot(ks,wcat?0:1),en=Object.entries(L).sort((a,b)=>b[1]-a[1]),c3=el("div","card"),lh=el("div","lh"),tg=el("button","",wcat?"Alt başlıkları göster":"Kategorileri göster");
+ tg.onclick=()=>{wcat=wcat?0:1;render()};lh.append(el("strong","","En çok kullanılan"),tg);c3.append(lh);
+ if(!en.length)c3.append(el("div","mu","Bu hafta kayıt yok."));
+ en.forEach(([nm,m])=>{const cat=nm.split(" / ")[0],row=el("div","rk"),ic=el("div","rki",cat[0]),bx=el("div"),bar=el("div","rb"),fl=el("div","rbar");ic.style.background=col(cat);ic.setAttribute("aria-hidden","true");
+  fl.style.background=col(cat);fl.style.width=Math.max(4,Math.round(m/en[0][1]*100*.6))+"%";bar.append(fl,el("span","mu",dur(m)));bx.append(el("div","",nm),bar);row.append(ic,bx);c3.append(row)});
+ r.append(c3);
+ const o=el("div","card");o.append(el("strong","","Diğer"),el("div","mu","Ortalama uyanış: "+avgWake(ks)),wellV(ks),cmpV(ks),goals(ks,1),wo(ks));r.append(o)}
 function searchV(r){const c=el("div","card"),i=el("input"),o=el("div");i.type="search";i.id="sq";i.placeholder="Notlarda, bloklarda, hareketlerde ara";i.value=qs;i.setAttribute("aria-label","Ara");
  const go=()=>{qs=i.value;o.textContent="";const q=qs.trim().toLocaleLowerCase("tr");if(q.length<2)return;const hits=[];
   Object.keys(days).sort().reverse().forEach(k=>{const d=days[k],f=[];if(d.note)f.push(["Not",d.note]);(d.blocks||[]).forEach(b=>f.push(["Blok",b.c+(b.s?" / "+b.s:"")+(b.n?": "+b.n:"")]));(d.ex||[]).forEach(e=>f.push(["Antrenman",e.n]));f.forEach(([w,t])=>{if(t&&String(t).toLocaleLowerCase("tr").includes(q))hits.push([k,w,String(t)])})});
@@ -505,7 +553,9 @@ function dayV(r){
  const c=el("div");sched(d).forEach((b,i)=>{if(eid===k+":"+i){c.append(editV(k,d,i,b));return}c.append(blk(b,()=>{const b0=bl[i];put(k,{blocks:bl.filter((_,j)=>j!==i),del:[...(d.del||[]),...(b0&&b0.id?[b0.id]:[])]});undo("Blok silindi",()=>{const nb=(get(k).blocks||[]).slice();nb.splice(Math.min(i,nb.length),0,{...b0,id:bid()});put(k,{blocks:nb})})},()=>{eid=k+":"+i;render()}))});r.append(c);outV(r,k,d);
  exV(r,k,d);const t=el("div","card");t.append(el("strong","","Günün özeti"),chips(tot([k])),subs([k]),(()=>{const n=streak();return n?el("div","strk","🔥 "+n+" gün üst üste kayıt"):el("span")})());r.append(t)}
 function weekV(r){
+ wseg(r);
  const s=mon(cur),ks=[0,1,2,3,4,5,6].map(i=>key(addD(s,i))),H=34,sd=ks.map(k=>sched(get(k)));
+ if(wmode==="ozet"){ozetV(r,ks);return}
  let lo=6,hi=22;sd.forEach(a=>a.forEach(b=>{lo=Math.min(lo,Math.floor(b.a/60));hi=Math.max(hi,Math.ceil(b.z/60))}));lo=Math.max(lo,0);hi=Math.min(hi,30);
  const g=el("div","tg"),ax=el("div","ax");ax.style.height=(hi-lo)*H+"px";ax.style.marginTop="50px";
  for(let h=lo;h<hi;h++){const t=el("div","hl",String(h%24).padStart(2,"0")+":00");t.style.top=(h-lo)*H+"px";ax.append(t)}
@@ -520,8 +570,8 @@ function weekV(r){
   a.forEach(b=>{let l=ln.findIndex(e=>e<=b.a);if(l<0){l=ln.length;ln.push(0)}ln[l]=b.z;b.l=l});
   const nl=Math.max(1,ln.length);
   a.forEach(b=>{const e=el("div","bk"),cl=col(b.c),nm=b.c+(b.s?" / "+b.s:"");
-   e.style.top=(b.a/60-lo)*H+"px";e.style.height=Math.max(14,b.m/60*H-2)+"px";e.style.left=(b.l*100/nl)+"%";e.style.width=(100/nl)+"%";e.style.borderLeftColor=cl;e.style.background=cl+"33";
-   e.title=hm(b.a)+"–"+hm(b.z)+" "+nm+(b.n?": "+b.n:"");e.append(el("b","",nm),el("span","",hm(b.a)+"–"+hm(b.z)));e.onclick=()=>{cur=fromKey(k);view="day";render()};body.append(e)});
+   e.style.top=(b.a/60-lo)*H+"px";const hh=Math.max(3,b.m/60*H-2);e.style.height=hh+"px";e.style.left=(b.l*100/nl)+"%";e.style.width=(100/nl)+"%";e.style.borderLeftColor=cl;e.style.background=cl+"33";
+   e.title=hm(b.a)+"–"+hm(b.z)+" "+nm+(b.n?": "+b.n:"");if(hh>=30)e.append(el("b","",nm),el("span","",hm(b.a)+"–"+hm(b.z)));else if(hh>=11){e.style.padding="0 5px";e.style.lineHeight="1.1";e.style.justifyContent="center";const bb=el("b","",nm);bb.style.whiteSpace="nowrap";bb.style.overflow="hidden";bb.style.textOverflow="ellipsis";e.append(bb)}else e.style.padding="0";e.onclick=()=>{cur=fromKey(k);view="day";render()};body.append(e)});
   c.append(body,el("div","mu tt","Toplam "+fmtH(sum(d))+((d.ex||[]).length?" · "+d.ex.length+" hareket":"")));g.append(c)});
  const sc=el("div","scroll");sc.append(g);r.append(sc);weekAddV(r,ks);
  const t=el("div","card");t.append(el("strong","","Haftanın özeti"),el("div","mu","Ortalama uyanış: "+avgWake(ks)),wellV(ks),chips(tot(ks)),cmpV(ks),goals(ks,1),subs(ks),wo(ks));r.append(t)}
