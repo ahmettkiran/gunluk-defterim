@@ -692,6 +692,41 @@ const pbar=p=>{const b=el("div","pbar"),i=el("i");i.style.width=Math.max(0,Math.
 const gMsg=p=>p<=0?"Henüz başlamadın":p<25?"Başlangıç":p<50?"Çeyreği geçtin":p<75?"Yarıyı geçtin":p<100?"Finale az kaldı":"Hedef tamam";
 const gMin=g=>{let t=0;if(g.c)Object.keys(days).forEach(k=>(days[k].blocks||[]).forEach(b=>{if(b.c===g.c&&(!g.s||b.s===g.s))t+=b.m}));return t};
 const IELTS=[["Listening","Section 1 form completion|Section 2 harita ve plan|Section 3 tartışma, çoktan seçmeli|Section 4 ders, not tamamlama|Yazım ve sayılar"],["Reading","Skimming ve scanning|True/False/Not Given|Matching headings|Cümle ve özet tamamlama|Çoktan seçmeli|60 dk zaman yönetimi"],["Writing Task 1","Line graph|Bar chart|Tablo|Pie chart|Process|Harita"],["Writing Task 2","Opinion essay|Discussion essay|Problem-solution|Two-part question|Paragraf yapısı"],["Speaking","Part 1|Part 2 cue card|Part 3|Akıcılık|Telaffuz"],["Grammar","Tenses|Conditionals|Passive|Relative clauses|Karmaşık cümleler|Articles"],["Vocabulary","Academic Word List|Collocations|Konu kelimeleri|Paraphrasing"]];
+const MURPHY=[
+["Present (U1–9)","U1 am/is/are|U2 am/is/are (questions)|U3 I am doing (present continuous)|U4 are you doing? (present continuous questions)|U5 I do/work/like etc. (present simple)|U6 I don't... (present simple negative)|U7 Do you...? (present simple questions)|U8 I am doing and I do|U9 I have... and I've got..."],
+["Past (U10–14)","U10 was/were|U11 worked/got/went etc. (past simple)|U12 I didn't... Did you...? (past simple neg/q)|U13 I was doing (past continuous)|U14 I was doing and I did"],
+["Present perfect (U15–20)","U15 I have done (present perfect 1)|U16 I've just / already / yet (present perfect 2)|U17 Have you ever...? (present perfect 3)|U18 How long have you...? (present perfect 4)|U19 for / since / ago|U20 I have done and I did"],
+["Passive (U21–22)","U21 is done / was done (passive 1)|U22 is being done / has been done (passive 2)"],
+["Verb forms (U23–24)","U23 be/have/do in present and past tenses|U24 Regular and irregular verbs"],
+["Future (U25–28)","U25 What are you doing tomorrow?|U26 I'm going to...|U27 will/shall 1|U28 will/shall 2"],
+["Modals & imperative (U29–36)","U29 might|U30 can and could|U31 must / mustn't / don't need to|U32 should|U33 I have to...|U34 Would you like...? / I'd like...|U35 Do this! Don't do that! Let's do this!|U36 I used to..."],
+["There and it (U37–39)","U37 there is / there are|U38 there was/were, has/have been, will be|U39 It..."],
+["Auxiliary verbs (U40–43)","U40 I am, I don't etc.|U41 Have you? Are you? Don't you? etc.|U42 too/either, so am I / neither do I|U43 isn't, haven't, don't etc. (negatives)"],
+["Questions (U44–49)","U44 is it...? have you...? do they...? (questions 1)|U45 Who saw you? Who did you see? (questions 2)|U46 Who is she talking to? What is it like? (questions 3)|U47 What...? Which...? How...? (questions 4)|U48 How long does it take...?|U49 Do you know where...? I don't know what..."],
+["Reported speech (U50)","U50 She said that... / He told me that..."],
+["-ing and to... (U51–54)","U51 work/working, go/going, do/doing|U52 to... (I want to do) and -ing (I enjoy doing)|U53 I want you to... / I told you to...|U54 I went to the shop to..."],
+["Go, get, do, make, have (U55–58)","U55 go to / go on / go for / go -ing|U56 get|U57 do and make|U58 have"],
+["Pronouns & possessives (U59–64)","U59 I/me, he/him, they/them etc.|U60 my/his/their etc.|U61 Whose is this? It's mine/yours/hers|U62 I/me/my/mine|U63 myself/yourself/themselves etc.|U64 -'s (Kate's camera / my brother's car)"],
+["A and the (U65–73)","U65 a/an...|U66 train(s), bus(es) (singular and plural)|U67 a bottle / some water (countable/uncountable 1)|U68 a cake / some cake / some cakes (2)|U69 a/an and the|U70 the...|U71 go to work / go home / go to the cinema|U72 I like music / I hate exams|U73 the... (names of places)"],
+["Determiners & pronouns (U74–84)","U74 this/that/these/those|U75 one/ones|U76 some and any|U77 not + any / no / none|U78 not + anybody/anyone/anything / nobody/nothing|U79 somebody/anything/nowhere etc.|U80 every and all|U81 all / most / some / any / no/none|U82 both / either / neither|U83 a lot / much / many|U84 (a) little / (a) few"],
+["Adjectives & adverbs (U85–92)","U85 old/nice/interesting etc. (adjectives)|U86 quickly/badly/suddenly etc. (adverbs)|U87 old/older, expensive/more expensive|U88 older than... / more expensive than...|U89 not as... as|U90 the oldest / the most expensive|U91 enough|U92 too"],
+["Word order (U93–96)","U93 He speaks English very well (word order 1)|U94 always/usually/often etc. (word order 2)|U95 still / yet / already|U96 Give me that book! Give it to me!"],
+["Conjunctions & clauses (U97–102)","U97 and / but / or / so / because|U98 When...|U99 If we go... / If you see...|U100 If I had... / If we went...|U101 a person who... / a thing that/which... (rel. clauses 1)|U102 the people we met / the hotel you stayed at (rel. clauses 2)"],
+["Prepositions (U103–113)","U103 at 8 o'clock / on Monday / in April|U104 from... to / until / since / for|U105 before / after / during / while|U106 in / at / on (places 1)|U107 in / at / on (places 2)|U108 to / in / at (places 3)|U109 under / behind / opposite etc.|U110 up / over / through etc.|U111 on / at / by / with / about|U112 afraid of / good at etc. + -ing|U113 listen to / look at etc. (verb + prep)"],
+["Phrasal verbs (U114–115)","U114 go in, fall off, run away etc. (phrasal verbs 1)|U115 put on your shoes / put your shoes on (phrasal verbs 2)"],
+["Kitap Sonu Tekrar Testleri","Additional Ex 1–9 (Present & Past)|Additional Ex 10–15 (Present Perfect)|Additional Ex 16–21 (Passive, Future, Modals)|Additional Ex 22–28 (Questions, -ing/to, Pronouns)|Additional Ex 29–35 (Articles, Adjectives, Prepositions)|Study Guide (Genel Eksik Tespiti)"]
+];
+const VOCAB=[
+["People (U1–7)","U1 The family|U2 Birth, marriage and death|U3 Parts of the body|U4 Clothes|U5 Describing people|U6 Health and illness|U7 Feelings"],
+["At home (U8–13)","U8 Conversations 1: Greetings and wishes|U9 Conversations 2: Useful words and expressions|U10 Food and drink|U11 In the kitchen|U12 In the bedroom and bathroom|U13 In the living room"],
+["School & workplace (U14–18)","U14 Jobs|U15 At school and university|U16 Communications|U17 Your phone|U18 Holidays"],
+["Leisure (U19–26)","U19 Shops and shopping|U20 Online shopping|U21 In a hotel|U22 Eating out|U23 Sports|U24 Cinema|U25 Free time at home|U26 Music and musical instruments"],
+["The world (U27–33)","U27 Countries and nationalities|U28 Weather|U29 In the town|U30 In the countryside|U31 Animals|U32 Travelling|U33 UK culture"],
+["Social issues (U34–37)","U34 Crime|U35 The media|U36 Problems at home and work|U37 Global problems"],
+["Everyday verbs (U38–49)","U38 Have / had / had|U39 Go / went / gone|U40 Do / did / done|U41 Make / made / made|U42 Come / came / come|U43 Take / took / taken|U44 Bring / brought / brought|U45 Get / got / got|U46 Phrasal verbs|U47 Everyday things|U48 Talking|U49 Moving"],
+["Words & grammar (U50–60)","U50 Conjunctions and connecting words|U51 Days, months, seasons|U52 Time words|U53 Places|U54 Manner|U55 Common uncountable nouns|U56 Common adjectives: Good and bad things|U57 Words and prepositions|U58 Prefixes|U59 Suffixes|U60 Words you may confuse"]
+];
+const TPLS=[[/ielts/i,"IELTS 7 şablonunu ekle","IELTS 7","",IELTS,null],[/murphy/i,"Murphy (115 Ünite) ekle","Murphy","Murphy",MURPHY,[1,2,3]],[/vocab/i,"Vocab Elementary (60 Ünite) ekle","Vocab Elementary","Vocab",VOCAB,[1,2,4]]];
 function goalsV(r){
  r.append(el("h2","","Hedefler"),el("p","mu","Hedef ekle, konu ve alt başlıklarını yaz. Alt başlıkta ○ başlamadı, ◐ çalışıyorum, ● bitti. Yüzde buradan hesaplanır."));
  cfg.goals.forEach((g,gi)=>{
@@ -726,7 +761,7 @@ function goalsV(r){
   const ta=el("div","form"),ti=el("input"),tb2=el("button","","Konu ekle");ti.type="text";ti.placeholder="Yeni konu başlığı";tb2.onclick=()=>{const v=ti.value.trim();if(v){const id=bid();g.items.push({id,n:v,subs:[]});gopen[id]=true;saveCfg()}};ta.append(ti,tb2);c.append(ta);r.append(c)});
  const f=el("div","card form"),ni=el("input"),ab=el("button","pri","Hedef ekle");ni.type="text";ni.placeholder="Yeni hedef (örn. AUZEF Muhasebe)";
  ab.onclick=()=>{const v=ni.value.trim();if(v){cfg.goals.push({id:bid(),n:v,items:[]});saveCfg()}};f.append(ni,ab);
- if(!cfg.goals.some(g=>/ielts/i.test(g.n))){const tp=el("button","","IELTS 7 şablonunu ekle");tp.onclick=()=>{const c=cfg.cats.find(x=>/ingilizce|english/.test(x.n.toLocaleLowerCase("tr")));cfg.goals.push({id:bid(),n:"IELTS 7",c:c?c.n:"",s:"",h:0,items:IELTS.map(([n,s])=>({id:bid(),n,subs:s.split("|").map(x=>({id:bid(),n:x,v:0}))}))});saveCfg()};f.append(tp)}
+ TPLS.forEach(([re,lb,nm,sb,data,dn])=>{if(cfg.goals.some(g=>re.test(g.n)))return;const tp=el("button","",lb);tp.onclick=()=>{const c=cfg.cats.find(x=>/ingilizce|english/.test(x.n.toLocaleLowerCase("tr")));if(c&&sb&&!c.s.includes(sb))c.s.push(sb);cfg.goals.push({id:bid(),n:nm,c:c?c.n:"",s:c?sb:"",h:0,items:data.map(([n,x])=>({id:bid(),n,subs:x.split("|").map(u=>{const m=/^U(\d+)\b/.exec(u);return{id:bid(),n:u,v:dn&&m&&dn.includes(+m[1])?1:0}})}))});saveCfg()};f.append(tp)});
  r.append(f)}
 function render(){
  fdirty=false;
